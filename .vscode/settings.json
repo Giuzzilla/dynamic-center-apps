@@ -1,0 +1,3 @@
+{
+    "rust-analyzer.linkedProjects": ["gym-management/src-tauri/Cargo.toml"]
+}
