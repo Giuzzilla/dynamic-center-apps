@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO customers (first_name, last_name, birth_date, phone_number, fiscal_code, address, postal_code, city, registered_on, medical_certificate_valid_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "eb93d2872eedcc354b7c9df76b51380aa6f45d46c6c95769976a447e838c88b1"
+}

@@ -5,12 +5,44 @@
 
 
 export const commands = {
-async greet(name: string) : Promise<string> {
-    return await TAURI_INVOKE("greet", { name });
+async greet() : Promise<string> {
+    return await TAURI_INVOKE("greet");
 },
-async users() : Promise<Result<string, null>> {
+async customers() : Promise<Result<CustomerWithSubscriptionsDTO[], null>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("users") };
+    return { status: "ok", data: await TAURI_INVOKE("customers") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async customer(id: number) : Promise<Result<CustomerWithSubscriptionsDTO, null>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("customer", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async createCustomer(user: CreateCustomerDTO) : Promise<Result<null, null>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("create_customer", { user }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async importDbf() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("import_dbf") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async customerNotes() : Promise<Result<CustomerNoteDTO[], null>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("customer_notes") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -28,7 +60,11 @@ async users() : Promise<Result<string, null>> {
 
 /** user-defined types **/
 
-
+export type CreateCustomerDTO = { first_name: string; last_name: string; fiscal_code: string | null }
+export type CustomerDTO = { id: number; first_name: string; last_name: string; fiscal_code: string | null; medical_certificate_valid_until: string | null }
+export type CustomerNoteDTO = { id: number | null; customer_id: number; note: string }
+export type CustomerWithSubscriptionsDTO = { customer: CustomerDTO; subscriptions: SubscriptionDTO[] }
+export type SubscriptionDTO = { id: number; title: string; start: string | null; end: string | null; price: number | null; paid: number | null }
 
 /** tauri-specta globals **/
 

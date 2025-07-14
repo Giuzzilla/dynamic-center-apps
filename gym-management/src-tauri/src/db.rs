@@ -11,7 +11,7 @@ pub async fn setup_db(app: &App) -> SqlitePool {
     match std::fs::create_dir_all(path.clone()) {
         Ok(_) => {}
         Err(err) => {
-            panic!("error creating directory {}", err);
+            panic!("error creating directory {err}");
         }
     };
 

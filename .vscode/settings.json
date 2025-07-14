@@ -1,3 +1,35 @@
 {
-    "rust-analyzer.linkedProjects": ["gym-management/src-tauri/Cargo.toml"]
+    "rust-analyzer.linkedProjects": [
+        "gym-management/src-tauri/Cargo.toml"
+    ],
+    "biome.lsp.bin": "gym-management/node_modules/.bin/biome",
+    "biome.configurationPath": "gym-management/biome.json",
+    "[javascript]": {
+        "editor.defaultFormatter": "biomejs.biome",
+        "editor.codeActionsOnSave": {
+        "source.fixAll.biome": "explicit",
+        "source.organizeImports.biome": "explicit"
+        }
+    },
+    "[javascriptreact]": {
+        "editor.defaultFormatter": "biomejs.biome",
+        "editor.codeActionsOnSave": {
+        "source.fixAll.biome": "explicit",
+        "source.organizeImports.biome": "explicit"
+        }
+    },
+    "[typescript]": {
+        "editor.defaultFormatter": "biomejs.biome",
+        "editor.codeActionsOnSave": {
+        "source.fixAll.biome": "explicit",
+        "source.organizeImports.biome": "explicit"
+        }
+    },
+    "[typescriptreact]": {
+        "editor.defaultFormatter": "biomejs.biome",
+        "editor.codeActionsOnSave": {
+        "source.fixAll.biome": "explicit",
+        "source.organizeImports.biome": "explicit"
+        }
+    }
 }

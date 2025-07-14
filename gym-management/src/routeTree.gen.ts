@@ -8,215 +8,203 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-// Import Routes
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as SchedeRouteImport } from './routes/schede'
+import { Route as ImpostazioniRouteImport } from './routes/impostazioni'
+import { Route as DocumentiRouteImport } from './routes/documenti'
+import { Route as Crea_clienteRouteImport } from './routes/crea_cliente'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as ClientiIndexRouteImport } from './routes/clienti/index'
+import { Route as ClientiIdRouteImport } from './routes/clienti/$id'
 
-import { Route as rootRoute } from './routes/__root'
-import { Route as SchedeImport } from './routes/schede'
-import { Route as ImpostazioniImport } from './routes/impostazioni'
-import { Route as DocumentiImport } from './routes/documenti'
-import { Route as ClientiImport } from './routes/clienti'
-import { Route as AnalyticsImport } from './routes/analytics'
-import { Route as IndexImport } from './routes/index'
-
-// Create/Update Routes
-
-const SchedeRoute = SchedeImport.update({
+const SchedeRoute = SchedeRouteImport.update({
   id: '/schede',
   path: '/schede',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const ImpostazioniRoute = ImpostazioniImport.update({
+const ImpostazioniRoute = ImpostazioniRouteImport.update({
   id: '/impostazioni',
   path: '/impostazioni',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const DocumentiRoute = DocumentiImport.update({
+const DocumentiRoute = DocumentiRouteImport.update({
   id: '/documenti',
   path: '/documenti',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const ClientiRoute = ClientiImport.update({
-  id: '/clienti',
-  path: '/clienti',
-  getParentRoute: () => rootRoute,
+const Crea_clienteRoute = Crea_clienteRouteImport.update({
+  id: '/crea_cliente',
+  path: '/crea_cliente',
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const AnalyticsRoute = AnalyticsImport.update({
+const AnalyticsRoute = AnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const IndexRoute = IndexImport.update({
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-// Populate the FileRoutesByPath interface
-
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexImport
-      parentRoute: typeof rootRoute
-    }
-    '/analytics': {
-      id: '/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AnalyticsImport
-      parentRoute: typeof rootRoute
-    }
-    '/clienti': {
-      id: '/clienti'
-      path: '/clienti'
-      fullPath: '/clienti'
-      preLoaderRoute: typeof ClientiImport
-      parentRoute: typeof rootRoute
-    }
-    '/documenti': {
-      id: '/documenti'
-      path: '/documenti'
-      fullPath: '/documenti'
-      preLoaderRoute: typeof DocumentiImport
-      parentRoute: typeof rootRoute
-    }
-    '/impostazioni': {
-      id: '/impostazioni'
-      path: '/impostazioni'
-      fullPath: '/impostazioni'
-      preLoaderRoute: typeof ImpostazioniImport
-      parentRoute: typeof rootRoute
-    }
-    '/schede': {
-      id: '/schede'
-      path: '/schede'
-      fullPath: '/schede'
-      preLoaderRoute: typeof SchedeImport
-      parentRoute: typeof rootRoute
-    }
-  }
-}
-
-// Create and export the route tree
+const ClientiIndexRoute = ClientiIndexRouteImport.update({
+  id: '/clienti/',
+  path: '/clienti/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientiIdRoute = ClientiIdRouteImport.update({
+  id: '/clienti/$id',
+  path: '/clienti/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
-  '/clienti': typeof ClientiRoute
+  '/crea_cliente': typeof Crea_clienteRoute
   '/documenti': typeof DocumentiRoute
   '/impostazioni': typeof ImpostazioniRoute
   '/schede': typeof SchedeRoute
+  '/clienti/$id': typeof ClientiIdRoute
+  '/clienti': typeof ClientiIndexRoute
 }
-
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
-  '/clienti': typeof ClientiRoute
+  '/crea_cliente': typeof Crea_clienteRoute
   '/documenti': typeof DocumentiRoute
   '/impostazioni': typeof ImpostazioniRoute
   '/schede': typeof SchedeRoute
+  '/clienti/$id': typeof ClientiIdRoute
+  '/clienti': typeof ClientiIndexRoute
 }
-
 export interface FileRoutesById {
-  __root__: typeof rootRoute
+  __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
-  '/clienti': typeof ClientiRoute
+  '/crea_cliente': typeof Crea_clienteRoute
   '/documenti': typeof DocumentiRoute
   '/impostazioni': typeof ImpostazioniRoute
   '/schede': typeof SchedeRoute
+  '/clienti/$id': typeof ClientiIdRoute
+  '/clienti/': typeof ClientiIndexRoute
 }
-
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/analytics'
-    | '/clienti'
+    | '/crea_cliente'
     | '/documenti'
     | '/impostazioni'
     | '/schede'
+    | '/clienti/$id'
+    | '/clienti'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/analytics'
-    | '/clienti'
+    | '/crea_cliente'
     | '/documenti'
     | '/impostazioni'
     | '/schede'
+    | '/clienti/$id'
+    | '/clienti'
   id:
     | '__root__'
     | '/'
     | '/analytics'
-    | '/clienti'
+    | '/crea_cliente'
     | '/documenti'
     | '/impostazioni'
     | '/schede'
+    | '/clienti/$id'
+    | '/clienti/'
   fileRoutesById: FileRoutesById
 }
-
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
-  ClientiRoute: typeof ClientiRoute
+  Crea_clienteRoute: typeof Crea_clienteRoute
   DocumentiRoute: typeof DocumentiRoute
   ImpostazioniRoute: typeof ImpostazioniRoute
   SchedeRoute: typeof SchedeRoute
+  ClientiIdRoute: typeof ClientiIdRoute
+  ClientiIndexRoute: typeof ClientiIndexRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/schede': {
+      id: '/schede'
+      path: '/schede'
+      fullPath: '/schede'
+      preLoaderRoute: typeof SchedeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impostazioni': {
+      id: '/impostazioni'
+      path: '/impostazioni'
+      fullPath: '/impostazioni'
+      preLoaderRoute: typeof ImpostazioniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documenti': {
+      id: '/documenti'
+      path: '/documenti'
+      fullPath: '/documenti'
+      preLoaderRoute: typeof DocumentiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crea_cliente': {
+      id: '/crea_cliente'
+      path: '/crea_cliente'
+      fullPath: '/crea_cliente'
+      preLoaderRoute: typeof Crea_clienteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clienti/': {
+      id: '/clienti/'
+      path: '/clienti'
+      fullPath: '/clienti'
+      preLoaderRoute: typeof ClientiIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clienti/$id': {
+      id: '/clienti/$id'
+      path: '/clienti/$id'
+      fullPath: '/clienti/$id'
+      preLoaderRoute: typeof ClientiIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
-  ClientiRoute: ClientiRoute,
+  Crea_clienteRoute: Crea_clienteRoute,
   DocumentiRoute: DocumentiRoute,
   ImpostazioniRoute: ImpostazioniRoute,
   SchedeRoute: SchedeRoute,
+  ClientiIdRoute: ClientiIdRoute,
+  ClientiIndexRoute: ClientiIndexRoute,
 }
-
-export const routeTree = rootRoute
+export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-/* ROUTE_MANIFEST_START
-{
-  "routes": {
-    "__root__": {
-      "filePath": "__root.tsx",
-      "children": [
-        "/",
-        "/analytics",
-        "/clienti",
-        "/documenti",
-        "/impostazioni",
-        "/schede"
-      ]
-    },
-    "/": {
-      "filePath": "index.tsx"
-    },
-    "/analytics": {
-      "filePath": "analytics.tsx"
-    },
-    "/clienti": {
-      "filePath": "clienti.tsx"
-    },
-    "/documenti": {
-      "filePath": "documenti.tsx"
-    },
-    "/impostazioni": {
-      "filePath": "impostazioni.tsx"
-    },
-    "/schede": {
-      "filePath": "schede.tsx"
-    }
-  }
-}
-ROUTE_MANIFEST_END */

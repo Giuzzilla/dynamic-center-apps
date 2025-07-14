@@ -1,40 +1,42 @@
-
-import { useState } from "react";
-import "../styles/index.css";
-import { Button } from "@/components/ui/button"
-import { commands } from "../bindings";
-import { createFileRoute } from '@tanstack/react-router'
+import '../styles/index.css';
+import { useMutation } from '@tanstack/react-query';
+import { createFileRoute } from '@tanstack/react-router';
+import { Button } from 'antd';
+import { queryClient } from '@/main';
+import { customersQueryOptions } from '@/queries/clienti';
+import { commands } from '../bindings';
 
 export const Route = createFileRoute('/impostazioni')({
   component: Clienti,
-})
+});
 
 function Clienti() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name,] = useState("test");
-
-  const [users, setUsers] = useState("Get Users")
-
-
   async function greet() {
-    setGreetMsg(await commands.greet(name));
+    alert(await commands.greet());
   }
 
-  async function fetchUsers() {
-    const usersMsg = await commands.users();
-    if (usersMsg.status === "ok") {
-      setUsers(usersMsg.data);
-    } else {
-      setUsers("Error fetching users");
-    }
-  }
+  const { mutate: importDbf, status } = useMutation({
+    mutationFn: () => commands.importDbf(),
+    onSuccess: (data) => {
+      if (data.status === 'error') {
+        alert(
+          `Errore durante l'importazione del file PAL.DBF (riportare a Giulio): ${data.error}`,
+        );
+        return;
+      }
+      alert('File PAL.DBF importato con successo!');
 
-  return (<>
-    <h1>Impostazioni</h1>
-    <h1>{greetMsg}</h1>
+      queryClient.invalidateQueries(customersQueryOptions);
+    },
+  });
 
-    <Button onClick={greet}>Click me</Button>
+  return (
+    <>
+      <Button onClick={greet}>Test server</Button>
 
-    <Button onClick={fetchUsers}>{users}</Button>
-  </>)
+      <Button disabled={status === 'pending'} onClick={() => importDbf()}>
+        Importa PAL.DBF
+      </Button>
+    </>
+  );
 }
