@@ -14,7 +14,7 @@ pub struct Customer {
     pub phone_number: Option<String>,
     pub fiscal_code: Option<String>,
     pub address: Option<String>,
-    pub postal_code: Option<u16>,
+    pub postal_code: Option<String>,
     pub city: Option<String>,
     pub registered_on: Option<NaiveDate>,
     pub medical_certificate_valid_until: Option<NaiveDate>,

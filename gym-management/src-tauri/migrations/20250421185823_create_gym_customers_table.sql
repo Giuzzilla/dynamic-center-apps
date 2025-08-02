@@ -15,10 +15,10 @@ CREATE TABLE customers (
     medical_certificate_valid_until DATE DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    UNIQUE(first_name, last_name, fiscal_code)
+    UNIQUE(fiscal_code)
 );
 
-CREATE TABLE customer_note ( 
+CREATE TABLE customer_notes ( 
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     customer_id INTEGER NOT NULL,
     note TEXT NOT NULL,

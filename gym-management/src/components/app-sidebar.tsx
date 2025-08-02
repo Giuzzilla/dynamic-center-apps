@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Badge, Layout, Menu, Tag } from 'antd';
+import { Layout, Menu, Tag } from 'antd';
 import {
   ChartColumn,
   ClockArrowUp,
@@ -7,6 +7,7 @@ import {
   Settings2,
   UsersRound,
 } from 'lucide-react';
+import { useState } from 'react';
 import logo from '@/assets/logo.png';
 
 const { Sider } = Layout;
@@ -55,20 +56,31 @@ export const pages = [
 ];
 
 export function AppSidebar({ currentRoute }: { currentRoute: string }) {
+  const [isCollapsed, setIsCollapsed] = useState(false);
   return (
-    <Sider theme="light">
-      <div className="grid flex-1 text-left text-sm leading-tight">
+    <Sider
+      collapsible
+      onCollapse={() => setIsCollapsed(!isCollapsed)}
+      theme="light"
+    >
+      <div className="leading-tight">
         <img src={logo} alt="Gym Logo" />
       </div>
       <Menu
         theme="light"
         mode="inline"
         className="h-full w-52"
-        defaultSelectedKeys={[currentRoute.split('/')[1]]}
+        defaultSelectedKeys={[currentRoute.split('/')[1] || 'clienti']}
         items={pages.map((page) => ({
           key: page.url.split('/')[1],
           label: <Link to={page.url}>{page.title}</Link>,
-          icon: <page.icon />,
+          icon: (
+            <page.icon
+              style={
+                isCollapsed ? { marginLeft: -6, marginBottom: -2 } : undefined
+              }
+            />
+          ),
           disabled: page.disabled,
         }))}
       />

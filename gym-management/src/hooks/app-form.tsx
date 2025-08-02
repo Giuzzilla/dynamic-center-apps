@@ -1,44 +1,162 @@
-import { createFormHook } from '@tanstack/react-form'
-import { createFormHookContexts } from '@tanstack/react-form'
-import { Button, Input } from 'antd'
+import {
+  type AnyFieldApi,
+  createFormHook,
+  createFormHookContexts,
+} from '@tanstack/react-form';
+import { Button, DatePicker, Input } from 'antd';
+import dayjs from 'dayjs';
 
-export const { fieldContext, useFieldContext, formContext, useFormContext } =
-    createFormHookContexts()
-
-const TextField = ({ label }: { label: string }) => {
-    const field = useFieldContext<string>()
-
-    return <>
-        <label>
-            <div>{label}</div>
-            <Input
-                type="text"
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="Digita qui..." />
-        </label>
+function FieldInfo({ field }: { field: AnyFieldApi }) {
+  return (
+    <>
+      {field.state.meta.isTouched && !field.state.meta.isValid ? (
+        <em className="text-red-600">{field.state.meta.errors.join(', ')}</em>
+      ) : null}
+      {field.state.meta.isValidating ? 'Validating...' : null}
     </>
-
+  );
 }
 
+export const { fieldContext, useFieldContext, formContext, useFormContext } =
+  createFormHookContexts();
+
+const TextField = ({
+  label,
+  placeholder = 'Digita qui...',
+  multiline = false,
+}: {
+  label?: string;
+  placeholder?: string;
+  multiline?: boolean;
+}) => {
+  const field = useFieldContext<string>();
+
+  return (
+    <div>
+      {label ? (
+        <label htmlFor={field.name}>
+          <div>{label}</div>
+        </label>
+      ) : null}
+      {!multiline ? (
+        <Input
+          type="text"
+          id={field.name}
+          name={field.name}
+          value={field.state.value}
+          onChange={(e) => field.handleChange(e.target.value)}
+          placeholder={placeholder}
+        />
+      ) : (
+        <Input.TextArea
+          id={field.name}
+          name={field.name}
+          value={field.state.value}
+          onChange={(e) => field.handleChange(e.target.value)}
+          placeholder={placeholder}
+          autoSize={{ minRows: 2, maxRows: 5 }}
+        />
+      )}
+      <FieldInfo field={field} />
+    </div>
+  );
+};
+
+const NumericField = ({
+  label,
+  min,
+  max,
+  step,
+  placeholder = 'Digita qui...',
+}: {
+  label: string;
+  placeholder?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+}) => {
+  const field = useFieldContext<string>();
+
+  return (
+    <div>
+      <label htmlFor={field.name}>
+        <div>{label}</div>
+      </label>
+      <Input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        id={field.name}
+        name={field.name}
+        value={field.state.value}
+        onChange={(e) => field.handleChange(e.target.value)}
+        placeholder={placeholder}
+      />
+      <FieldInfo field={field} />
+    </div>
+  );
+};
+
+const DatePickerField = ({
+  label,
+  placeholder,
+  allowClear = false,
+}: {
+  label?: string;
+  placeholder?: string;
+  allowClear?: boolean;
+}) => {
+  const field = useFieldContext<string>();
+
+  return (
+    <div>
+      <label htmlFor={field.name}>
+        <div>{label}</div>
+      </label>
+      <DatePicker
+        id={field.name}
+        name={field.name}
+        value={field.state.value ? dayjs(field.state.value) : null}
+        allowClear={allowClear}
+        onChange={(date) => field.handleChange(date.format('YYYY-MM-DD'))}
+        placeholder={placeholder}
+        className="w-full"
+      />
+      <FieldInfo field={field} />
+    </div>
+  );
+};
+
 function SubmitButton({ label }: { label: string }) {
-    const form = useFormContext()
-    return (
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting) => <Button type="primary" disabled={isSubmitting} onClick={() => {
-                form.handleSubmit();
-            }} >{label}</Button>}
-        </form.Subscribe>
-    )
+  const form = useFormContext();
+  return (
+    <form.Subscribe selector={(state) => state.isSubmitting}>
+      {(isSubmitting) => (
+        <Button
+          type="primary"
+          disabled={isSubmitting}
+          loading={isSubmitting}
+          onClick={() => {
+            form.handleSubmit();
+          }}
+        >
+          {label}
+        </Button>
+      )}
+    </form.Subscribe>
+  );
 }
 
 export const { useAppForm, withForm } = createFormHook({
-    fieldComponents: {
-        TextField,
-    },
-    formComponents: {
-        SubmitButton,
-    },
-    fieldContext,
-    formContext,
-})
+  fieldComponents: {
+    TextField,
+    NumericField,
+    DatePickerField,
+  },
+  formComponents: {
+    SubmitButton,
+  },
+  fieldContext,
+  formContext,
+});

@@ -1,5 +1,6 @@
 use chrono::{NaiveDate, NaiveDateTime};
 use dbase::FieldValue::{Character, Date};
+use itertools::Itertools;
 use sqlx::{Pool, Sqlite};
 
 #[derive(Default, Debug)]
@@ -42,7 +43,7 @@ pub async fn import_dbf_file(
         let mut subscription_data = PartialGymSubscription::default();
 
         println!("------------------------------");
-        println!("record: {:?}", record);
+        println!("record: {record:?}");
         for (name, value) in record {
             match (name.as_str(), value) {
                 ("NOME", Character(first_name)) => customer_data.first_name = first_name,
@@ -131,8 +132,8 @@ pub async fn import_dbf_file(
             }
         }
 
-        println!("customer_data: {:?}", customer_data);
-        println!("customer_notes: {:?}", customer_notes);
+        println!("customer_data: {customer_data:?}");
+        println!("customer_notes: {customer_notes:?}");
 
         if customer_data.first_name.is_none() || customer_data.last_name.is_none() {
             println!("Skipping record due to missing required fields");
@@ -142,11 +143,30 @@ pub async fn import_dbf_file(
         let first_name = customer_data
             .first_name
             .expect("First name is required")
-            .clone();
+            .clone()
+            .split_whitespace()
+            .map(|s| {
+                let mut chrs = s.chars();
+                chrs.next()
+                    .and_then(|c| c.to_uppercase().next())
+                    .map(|c| c.to_string() + &chrs.as_str().to_lowercase())
+                    .expect("Failed to capitalize first letter")
+            })
+            .join(" ");
+
         let last_name = customer_data
             .last_name
             .expect("Last name is required")
-            .clone();
+            .clone()
+            .split_whitespace()
+            .map(|s| {
+                let mut chrs = s.chars();
+                chrs.next()
+                    .and_then(|c| c.to_uppercase().next())
+                    .map(|c| c.to_string() + &chrs.as_str().to_lowercase())
+                    .expect("Failed to capitalize first letter")
+            })
+            .join(" ");
 
         let address = format!(
             "{} {}",
@@ -190,7 +210,7 @@ pub async fn import_dbf_file(
 
         for note_record in customer_notes.iter() {
             sqlx::query!(
-                "INSERT INTO customer_note (customer_id, note, created_at) VALUES (?, ?, ?)",
+                "INSERT INTO customer_notes (customer_id, note, created_at) VALUES (?, ?, ?)",
                 customer_id.id,
                 note_record.note,
                 note_record.created_at

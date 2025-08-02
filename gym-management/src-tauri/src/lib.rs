@@ -21,37 +21,23 @@ struct AppState {
 #[tauri::command]
 #[specta::specta]
 fn greet() -> String {
-    format!("Ciao! Lato server tutto ok.")
+    "Ciao! Lato server tutto ok.".to_string()
 }
 
 #[tauri::command]
 #[specta::specta]
 async fn customers(
     state: tauri::State<'_, AppState>,
-) -> Result<Vec<dto::CustomerWithSubscriptionsDTO>, ()> {
+) -> Result<Vec<dto::CustomerWithSubscriptionsDTO>, String> {
     let db = &state.db;
 
-    let customers =
-        sqlx::query!(
-            "SELECT 
-            customers.id,
-            customers.first_name,
-            customers.last_name,
-            customers.fiscal_code,
-            customers.medical_certificate_valid_until,
-            subscriptions.id AS subscription_id,
-            subscription_types.title,
-            subscriptions.start,
-            subscriptions.end,
-            subscriptions.price,
-            subscriptions.paid
-            FROM customers 
-            LEFT JOIN subscriptions ON subscriptions.customer_id = customers.id
-            LEFT JOIN subscription_types ON subscriptions.subscription_type_id = subscription_types.id
-            ORDER BY customers.id")
-            .fetch_all(db)
-            .await
-            .expect("Failed to fetch customers");
+    let customers = sqlx::query_file!("src/sql/get_customers.sql")
+        .fetch_all(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel recuperare i clienti: {e}");
+            "Fallito nel recuperare i clienti".to_string()
+        })?;
 
     Ok(customers
         .into_iter()
@@ -69,6 +55,15 @@ async fn customers(
                 first_name: first.first_name.clone(),
                 last_name: first.last_name.clone(),
                 fiscal_code: first.fiscal_code.clone(),
+                nickname: first.nickname.clone(),
+                email: first.email.clone(),
+                phone_number: first.phone_number.clone(),
+                address: first.address.clone(),
+                postal_code: first.postal_code.clone(),
+                city: first.city.clone(),
+                registered_on: first.registered_on,
+                birth_date: first.birth_date,
+                created_at: first.created_at,
                 medical_certificate_valid_until: first.medical_certificate_valid_until,
             };
 
@@ -92,48 +87,144 @@ async fn customers(
         .collect())
 }
 
+// #[tauri::command]
+// #[specta::specta]
+// async fn customer(
+//     state: tauri::State<'_, AppState>,
+//     id: i32,
+// ) -> Result<dto::CustomerWithSubscriptionsDTO, ()> {
+//     let db = &state.db;
+
+//     let rows = sqlx::query_file!("src/sql/get_customer.sql", id)
+//         .fetch_all(db)
+//         .await
+//         .expect("Failed to fetch customer");
+
+//     Ok(rows
+//         .into_iter()
+//         .chunk_by(|row| row.id)
+//         .into_iter()
+//         .next()
+//         .map(|(id, group)| {
+//             let mut customer_with_subscriptions = group.peekable();
+
+//             let first = customer_with_subscriptions
+//                 .peek()
+//                 .expect("Group should not be empty");
+
+//             let customer = dto::CustomerDTO {
+//                 id: id as u32,
+//                 first_name: first.first_name.clone(),
+//                 last_name: first.last_name.clone(),
+//                 fiscal_code: first.fiscal_code.clone(),
+//                 nickname: first.nickname.clone(),
+//                 email: first.email.clone(),
+//                 phone_number: first.phone_number.clone(),
+//                 address: first.address.clone(),
+//                 postal_code: first.postal_code.clone(),
+//                 city: first.city.clone(),
+//                 registered_on: first.registered_on,
+//                 birth_date: first.birth_date,
+//                 created_at: first.created_at,
+//                 medical_certificate_valid_until: first.medical_certificate_valid_until,
+//             };
+
+//             let subscriptions = customer_with_subscriptions
+//                 .filter(|row| row.title.is_some())
+//                 .map(|row| dto::SubscriptionDTO {
+//                     id: row.subscription_id as u32,
+//                     title: row.title.expect("Must have title").clone(),
+//                     start: row.start,
+//                     end: row.end,
+//                     price: row.price,
+//                     paid: row.paid,
+//                 })
+//                 .collect();
+
+//             dto::CustomerWithSubscriptionsDTO {
+//                 customer,
+//                 subscriptions,
+//             }
+//         })
+//         .expect("No customer found"))
+// }
+
 #[tauri::command]
 #[specta::specta]
-async fn customer(
+async fn create_customer(
+    customer: dto::CreateCustomerDTO,
     state: tauri::State<'_, AppState>,
-    id: i32,
-) -> Result<dto::CustomerWithSubscriptionsDTO, ()> {
+) -> Result<dto::CustomerDTO, String> {
     let db = &state.db;
 
-    let customer: dto::CustomerDTO = sqlx::query_as("SELECT * FROM customers WHERE id = ?")
-        .bind(id)
+    let id = sqlx::query_scalar!(
+        "INSERT INTO customers (
+        first_name,
+        last_name,
+        fiscal_code,
+        nickname,
+        registered_on,
+        address,
+        postal_code,
+        city,
+        birth_date
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     RETURNING id",
+        customer.first_name,
+        customer.last_name,
+        customer.fiscal_code,
+        customer.nickname,
+        customer.registered_on,
+        customer.address,
+        customer.postal_code,
+        customer.city,
+        customer.birth_date
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Failed to create customer: {e}");
+        "Fallito nel creare il cliente".to_string()
+    })?;
+
+    let customer_return = sqlx::query!("SELECT * FROM customers WHERE id = ?", id)
         .fetch_one(db)
         .await
-        .expect("Failed to fetch customer");
+        .map_err(|e| {
+            eprintln!("Fallito nel recuperare il cliente creato: {e}");
+            "Fallito nel recuperare il cliente creato".to_string()
+        })?;
 
-    let subscriptions: Vec<dto::SubscriptionDTO> =
-        sqlx::query_as("SELECT * FROM subscriptions WHERE customer_id = ? ORDER BY start")
-            .bind(customer.id)
-            .fetch_all(db)
-            .await
-            .expect("Failed to fetch subscriptions");
-
-    Ok(dto::CustomerWithSubscriptionsDTO {
-        customer,
-        subscriptions,
+    Ok(dto::CustomerDTO {
+        id: customer_return.id as u32,
+        first_name: customer_return.first_name,
+        last_name: customer_return.last_name,
+        fiscal_code: customer_return.fiscal_code,
+        nickname: customer_return.nickname,
+        birth_date: customer_return.birth_date,
+        email: customer_return.email,
+        phone_number: customer_return.phone_number,
+        address: customer_return.address,
+        postal_code: customer_return.postal_code,
+        city: customer_return.city,
+        registered_on: customer_return.registered_on,
+        created_at: customer_return.created_at,
+        medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
     })
 }
 
 #[tauri::command]
 #[specta::specta]
-async fn create_customer(
-    state: tauri::State<'_, AppState>,
-    user: dto::CreateCustomerDTO,
-) -> Result<(), ()> {
+async fn delete_all_customers(state: tauri::State<'_, AppState>) -> Result<(), String> {
     let db = &state.db;
 
-    sqlx::query("INSERT INTO customers (first_name, last_name, fiscal_code) VALUES (?, ?, ?)")
-        .bind(&user.first_name)
-        .bind(&user.last_name)
-        .bind(&user.fiscal_code)
+    sqlx::query("DELETE FROM customers")
         .execute(db)
         .await
-        .expect("Failed to create user");
+        .map_err(|e| {
+            eprintln!("Fallito nel eliminare tutti i clienti: {e}");
+            "Fallito nel eliminare tutti i clienti".to_string()
+        })?;
 
     Ok(())
 }
@@ -142,15 +233,105 @@ async fn create_customer(
 #[specta::specta]
 async fn customer_notes(
     state: tauri::State<'_, AppState>,
-) -> Result<Vec<dto::CustomerNoteDTO>, ()> {
+    customer_id: u32,
+) -> Result<Vec<dto::CustomerNoteDTO>, String> {
     let db = &state.db;
 
-    let customers: Vec<dto::CustomerNoteDTO> = sqlx::query_as("SELECT * FROM customer_notes")
-        .fetch_all(db)
-        .await
-        .expect("Failed to fetch customer notes");
+    let notes = sqlx::query!(
+        "SELECT * FROM customer_notes WHERE customer_id = ? ORDER BY created_at DESC",
+        customer_id
+    )
+    .fetch_all(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel recuperare le note del cliente: {e}");
+        "Fallito nel recuperare le note del cliente".to_string()
+    })?
+    .into_iter()
+    .map(|note| dto::CustomerNoteDTO {
+        id: note.id as u32,
+        customer_id: note.customer_id as u32,
+        note: note.note,
+        created_at: note.created_at,
+    })
+    .collect();
 
-    Ok(customers)
+    Ok(notes)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn create_note(
+    state: tauri::State<'_, AppState>,
+    customer_id: u32,
+    note: String,
+) -> Result<dto::CustomerNoteDTO, String> {
+    let db = &state.db;
+
+    let note = sqlx::query!(
+        "INSERT INTO customer_notes (customer_id, note) VALUES (?, ?) RETURNING id, customer_id, note, created_at",
+        customer_id,
+        note
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel creare la nota del cliente: {e}");
+        "Fallito nel creare la nota del cliente".to_string()
+    })
+    .map(|note| dto::CustomerNoteDTO {
+        id: note.id as u32,
+        customer_id: note.customer_id as u32,
+        note: note.note,
+        created_at: note.created_at,
+    })?;
+
+    Ok(note)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn edit_note(
+    state: tauri::State<'_, AppState>,
+    note_id: u32,
+    new_note: String,
+) -> Result<dto::CustomerNoteDTO, String> {
+    let db = &state.db;
+
+    let note =sqlx::query!(
+        "UPDATE customer_notes SET note = ? WHERE id = ? RETURNING id, customer_id, note, created_at",
+        new_note,
+        note_id
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel modificare la nota: {e}");
+        "Fallito nel modificare la nota".to_string()
+    }).map(|note| dto::CustomerNoteDTO {
+            id: note.id as u32,
+            customer_id: note.customer_id as u32,
+            note: note.note,
+            created_at: note.created_at,
+        })?;
+
+    Ok(note)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn delete_note(state: tauri::State<'_, AppState>, note_id: u32) -> Result<(), String> {
+    let db = &state.db;
+
+    sqlx::query!("DELETE FROM customer_notes WHERE id = ?", note_id)
+        .execute(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel eliminare la nota: {e}");
+            "Fallito nel eliminare la nota".to_string()
+        })?;
+
+    Ok(())
 }
 
 #[tauri::command]
@@ -171,8 +352,12 @@ pub fn run() {
     let builder = Builder::<tauri::Wry>::new().commands(collect_commands![
         greet,
         customers,
-        customer,
+        // customer,
         create_customer,
+        create_note,
+        edit_note,
+        delete_note,
+        delete_all_customers,
         import_dbf,
         customer_notes
     ]);

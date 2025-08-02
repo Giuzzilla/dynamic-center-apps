@@ -1,3 +1,4 @@
+import { ArrowRightOutlined } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
 import {
   Button,
@@ -27,7 +28,9 @@ export const CustomersTable = ({
   const [subscriptionDates, setSubscriptionDates] = useState<
     [dayjs.Dayjs | null, dayjs.Dayjs | null] | null
   >(null);
-  const [showNoSubscription, setShowNoSubscription] = useState(false);
+  const [subscriptionTypeFilter, setSubscriptionTypeFilter] = useState<
+    'expired' | 'valid' | 'no_subscription' | null
+  >(null);
 
   const columns: TableColumnsType<CustomerWithSubscriptionsDTO> = [
     {
@@ -114,7 +117,7 @@ export const CustomersTable = ({
         subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
       ) => {
         if (!subscriptions || subscriptions.length === 0) {
-          return <span>Nessuna sottoscrizione</span>;
+          return <span>Nessun abbonamento</span>;
         }
 
         return (
@@ -147,6 +150,106 @@ export const CustomersTable = ({
         if (!second || second.length === 0) return -1;
 
         return Math.max(...second) - Math.max(...first);
+      },
+      filterDropdown: ({ setSelectedKeys, confirm }) => (
+        <div className="flex flex-col gap-4 m-4">
+          <div>
+            <div>Mostra:</div>
+            <Select
+              className="w-full"
+              options={[
+                { label: 'Tutti', value: null },
+                { label: 'Abbonamenti attivi', value: 'valid' },
+                { label: 'Abbonamenti scaduti', value: 'expired' },
+                {
+                  label: 'Senza abbonamento / scadenza',
+                  value: 'no_subscription',
+                },
+              ]}
+              defaultValue={null}
+              onChange={(value) => {
+                setSubscriptionTypeFilter(value);
+                setSelectedKeys(
+                  value !== null || subscriptionDates ? ['filtered'] : [],
+                );
+                confirm({
+                  closeDropdown: false,
+                });
+              }}
+            />
+          </div>
+          <div>
+            <div>Scadenza:</div>
+            <DatePicker.RangePicker
+              value={subscriptionDates}
+              disabled={subscriptionTypeFilter !== null}
+              allowEmpty={[true, true]}
+              allowClear
+              onChange={(dates) => {
+                if (!dates) {
+                  setSubscriptionDates(null);
+                  setSelectedKeys([]);
+                  confirm({
+                    closeDropdown: false,
+                  });
+                  return;
+                }
+                const [start, end] = dates;
+
+                setSubscriptionDates([start, end]);
+                setSelectedKeys(['filtered']);
+                confirm({
+                  closeDropdown: false,
+                });
+              }}
+            />
+          </div>
+        </div>
+      ),
+      onFilter: (_, record) => {
+        const { subscriptions } = record;
+
+        if (subscriptionTypeFilter === 'no_subscription') {
+          return (
+            !subscriptions ||
+            subscriptions.length === 0 ||
+            subscriptions.every((sub) => sub.end === null)
+          );
+        }
+
+        if (subscriptionTypeFilter === 'valid') {
+          return (
+            subscriptions &&
+            subscriptions.length > 0 &&
+            subscriptions.some((sub) => dayjs(sub.end).isAfter(dayjs()))
+          );
+        }
+
+        if (subscriptionTypeFilter === 'expired') {
+          return (
+            subscriptions &&
+            subscriptions.length > 0 &&
+            subscriptions.some(
+              (sub) => sub.end !== null && dayjs(sub.end).isBefore(dayjs()),
+            )
+          );
+        }
+
+        if (!subscriptionDates) {
+          return true;
+        }
+
+        if (!subscriptions || subscriptions.length === 0) {
+          return false;
+        }
+
+        const [start, end] = subscriptionDates;
+
+        return subscriptions.some(
+          (sub) =>
+            (start === null || (sub.end && dayjs(sub.end).isAfter(start))) &&
+            (end === null || (sub.end && dayjs(sub.end).isBefore(end))),
+        );
       },
     },
     {
@@ -264,7 +367,9 @@ export const CustomersTable = ({
         const { customer } = record;
         return (
           <Link to={'/clienti/$id'} params={{ id: customer.id.toString() }}>
-            <ArrowRightCircle color="green" />
+            <Button>
+              <ArrowRightOutlined />
+            </Button>
           </Link>
         );
       },

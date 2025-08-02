@@ -1,11 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
-import { ConfigProvider } from 'antd';
+import { App as AntdApp, ConfigProvider } from 'antd';
+import itIT from 'antd/locale/it_IT';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import 'dayjs/locale/it';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 // Import the generated route tree
 import { routeTree } from './routeTree.gen';
+
+dayjs.locale('it');
+dayjs.extend(utc);
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,19 +44,27 @@ if (rootElement && !rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <ConfigProvider
+        locale={itIT}
         theme={{
           token: {
             colorBgContainer: '#fff',
-            colorBgBase: '#f0f2f5',
+            colorBgBase: '#fff',
             colorPrimary: '#16a34a',
             colorTextBase: '#000',
           },
+          components: {
+            Descriptions: {
+              itemPaddingBottom: 4,
+            },
+          },
         }}
       >
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
-          <ReactQueryDevtools client={queryClient} />
-        </QueryClientProvider>
+        <AntdApp>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} />
+            <ReactQueryDevtools client={queryClient} />
+          </QueryClientProvider>
+        </AntdApp>
       </ConfigProvider>
     </StrictMode>,
   );

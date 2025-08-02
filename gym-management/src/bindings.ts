@@ -8,7 +8,7 @@ export const commands = {
 async greet() : Promise<string> {
     return await TAURI_INVOKE("greet");
 },
-async customers() : Promise<Result<CustomerWithSubscriptionsDTO[], null>> {
+async customers() : Promise<Result<CustomerWithSubscriptionsDTO[], string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("customers") };
 } catch (e) {
@@ -16,17 +16,41 @@ async customers() : Promise<Result<CustomerWithSubscriptionsDTO[], null>> {
     else return { status: "error", error: e  as any };
 }
 },
-async customer(id: number) : Promise<Result<CustomerWithSubscriptionsDTO, null>> {
+async createCustomer(customer: CreateCustomerDTO) : Promise<Result<CustomerDTO, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("customer", { id }) };
+    return { status: "ok", data: await TAURI_INVOKE("create_customer", { customer }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
-async createCustomer(user: CreateCustomerDTO) : Promise<Result<null, null>> {
+async createNote(customerId: number, note: string) : Promise<Result<CustomerNoteDTO, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("create_customer", { user }) };
+    return { status: "ok", data: await TAURI_INVOKE("create_note", { customerId, note }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async editNote(noteId: number, newNote: string) : Promise<Result<CustomerNoteDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("edit_note", { noteId, newNote }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteNote(noteId: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_note", { noteId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteAllCustomers() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_all_customers") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -40,9 +64,9 @@ async importDbf() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async customerNotes() : Promise<Result<CustomerNoteDTO[], null>> {
+async customerNotes(customerId: number) : Promise<Result<CustomerNoteDTO[], string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("customer_notes") };
+    return { status: "ok", data: await TAURI_INVOKE("customer_notes", { customerId }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -60,9 +84,9 @@ async customerNotes() : Promise<Result<CustomerNoteDTO[], null>> {
 
 /** user-defined types **/
 
-export type CreateCustomerDTO = { first_name: string; last_name: string; fiscal_code: string | null }
-export type CustomerDTO = { id: number; first_name: string; last_name: string; fiscal_code: string | null; medical_certificate_valid_until: string | null }
-export type CustomerNoteDTO = { id: number | null; customer_id: number; note: string }
+export type CreateCustomerDTO = { first_name: string; last_name: string; fiscal_code: string; nickname: string | null; registered_on: string; address: string; postal_code: string; city: string; birth_date: string }
+export type CustomerDTO = { id: number; first_name: string; last_name: string; nickname: string | null; birth_date: string | null; email: string | null; phone_number: string | null; fiscal_code: string | null; address: string | null; postal_code: string | null; city: string | null; registered_on: string | null; medical_certificate_valid_until: string | null; created_at: string }
+export type CustomerNoteDTO = { id: number; customer_id: number; note: string; created_at: string }
 export type CustomerWithSubscriptionsDTO = { customer: CustomerDTO; subscriptions: SubscriptionDTO[] }
 export type SubscriptionDTO = { id: number; title: string; start: string | null; end: string | null; price: number | null; paid: number | null }
 
