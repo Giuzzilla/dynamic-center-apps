@@ -5,10 +5,8 @@ import { useCreateCustomer } from '@/queries/customers';
 
 export function CreateCustomerForm({
   onComplete,
-  onFail = () => {},
 }: {
   onComplete: ({ customer }: { customer: CustomerDTO }) => void;
-  onFail?: () => void;
 }) {
   const { mutateAsync } = useCreateCustomer();
 
@@ -24,11 +22,8 @@ export function CreateCustomerForm({
       fiscal_code: '',
     } as CreateCustomerDTO,
     onSubmit: async ({ value }) => {
-      const response = await mutateAsync(value);
-      if (response.status === 'error') {
-        return onFail();
-      }
-      return onComplete({ customer: response.data });
+      const customer = await mutateAsync(value);
+      return onComplete({ customer });
     },
   });
 

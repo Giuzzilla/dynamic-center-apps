@@ -32,12 +32,6 @@ pub struct CustomerDTO {
 }
 
 #[derive(Serialize, Deserialize, Type)]
-pub struct CustomerWithSubscriptionsDTO {
-    pub customer: CustomerDTO,
-    pub subscriptions: Vec<SubscriptionDTO>,
-}
-
-#[derive(Serialize, Deserialize, Type)]
 pub struct CreateCustomerDTO {
     pub first_name: String,
     pub last_name: String,
@@ -48,4 +42,25 @@ pub struct CreateCustomerDTO {
     pub postal_code: String,
     pub city: String,
     pub birth_date: NaiveDate,
+    pub medical_certificate_valid_until: Option<NaiveDate>,
+}
+
+#[derive(Serialize, Deserialize, Type)]
+pub struct EditCustomerDTO {
+    pub id: u32,
+    pub first_name: String,
+    pub last_name: String,
+    pub fiscal_code: Option<String>,
+    pub nickname: Option<String>,
+    pub registered_on: Option<NaiveDate>,
+    pub address: Option<String>,
+    pub postal_code: Option<String>,
+    pub city: Option<String>,
+    pub birth_date: Option<NaiveDate>,
+}
+
+#[derive(Serialize, Deserialize, Type)]
+pub struct CustomerWithSubscriptionsDTO {
+    pub customer: CustomerDTO,
+    pub subscriptions: Vec<SubscriptionDTO>,
 }

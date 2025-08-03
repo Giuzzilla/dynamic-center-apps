@@ -24,6 +24,22 @@ async createCustomer(customer: CreateCustomerDTO) : Promise<Result<CustomerDTO, 
     else return { status: "error", error: e  as any };
 }
 },
+async editCustomer(editCustomerDto: EditCustomerDTO) : Promise<Result<CustomerDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("edit_customer", { editCustomerDto }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async editCustomerMedicalCertificate(customerId: number, medicalCertificateValidUntil: string | null) : Promise<Result<CustomerDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("edit_customer_medical_certificate", { customerId, medicalCertificateValidUntil }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async createNote(customerId: number, note: string) : Promise<Result<CustomerNoteDTO, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("create_note", { customerId, note }) };
@@ -43,6 +59,30 @@ async editNote(noteId: number, newNote: string) : Promise<Result<CustomerNoteDTO
 async deleteNote(noteId: number) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("delete_note", { noteId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async createSubscription(createSubscriptionDto: CreateSubscriptionDTO) : Promise<Result<SubscriptionDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("create_subscription", { createSubscriptionDto }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async editSubscription(editSubscriptionDto: EditSubscriptionDTO) : Promise<Result<SubscriptionDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("edit_subscription", { editSubscriptionDto }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteSubscription(subscriptionId: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_subscription", { subscriptionId }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -84,10 +124,13 @@ async customerNotes(customerId: number) : Promise<Result<CustomerNoteDTO[], stri
 
 /** user-defined types **/
 
-export type CreateCustomerDTO = { first_name: string; last_name: string; fiscal_code: string; nickname: string | null; registered_on: string; address: string; postal_code: string; city: string; birth_date: string }
+export type CreateCustomerDTO = { first_name: string; last_name: string; fiscal_code: string; nickname: string | null; registered_on: string; address: string; postal_code: string; city: string; birth_date: string; medical_certificate_valid_until: string | null }
+export type CreateSubscriptionDTO = { customer_id: number; subscription_type_id: number; start: string | null; end: string | null; price: number | null; paid: number | null }
 export type CustomerDTO = { id: number; first_name: string; last_name: string; nickname: string | null; birth_date: string | null; email: string | null; phone_number: string | null; fiscal_code: string | null; address: string | null; postal_code: string | null; city: string | null; registered_on: string | null; medical_certificate_valid_until: string | null; created_at: string }
 export type CustomerNoteDTO = { id: number; customer_id: number; note: string; created_at: string }
 export type CustomerWithSubscriptionsDTO = { customer: CustomerDTO; subscriptions: SubscriptionDTO[] }
+export type EditCustomerDTO = { id: number; first_name: string; last_name: string; fiscal_code: string | null; nickname: string | null; registered_on: string | null; address: string | null; postal_code: string | null; city: string | null; birth_date: string | null }
+export type EditSubscriptionDTO = { id: number; start: string | null; end: string | null; price: number | null; paid: number | null }
 export type SubscriptionDTO = { id: number; title: string; start: string | null; end: string | null; price: number | null; paid: number | null }
 
 /** tauri-specta globals **/

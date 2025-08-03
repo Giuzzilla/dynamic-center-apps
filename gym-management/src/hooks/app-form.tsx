@@ -3,7 +3,7 @@ import {
   createFormHook,
   createFormHookContexts,
 } from '@tanstack/react-form';
-import { Button, DatePicker, Input } from 'antd';
+import { Button, DatePicker, Input, Select } from 'antd';
 import dayjs from 'dayjs';
 
 function FieldInfo({ field }: { field: AnyFieldApi }) {
@@ -75,7 +75,7 @@ const NumericField = ({
   max?: number;
   step?: number;
 }) => {
-  const field = useFieldContext<string>();
+  const field = useFieldContext<number>();
 
   return (
     <div>
@@ -90,8 +90,39 @@ const NumericField = ({
         id={field.name}
         name={field.name}
         value={field.state.value}
-        onChange={(e) => field.handleChange(e.target.value)}
+        onChange={(e) => field.handleChange(Number(e.target.value))}
         placeholder={placeholder}
+      />
+      <FieldInfo field={field} />
+    </div>
+  );
+};
+
+const SelectField = <T extends string | number>({
+  label,
+  defaultValue,
+  options,
+  placeholder = 'Scegli una opzione...',
+}: {
+  label: string;
+  defaultValue: T;
+  options: { value: T; label: string }[];
+  placeholder?: string;
+}) => {
+  const field = useFieldContext<T>();
+
+  return (
+    <div>
+      <label htmlFor={field.name}>
+        <div>{label}</div>
+      </label>
+      <Select
+        id={field.name}
+        value={field.state.value}
+        onChange={(value) => field.handleChange(value)}
+        placeholder={placeholder}
+        options={options}
+        defaultValue={defaultValue}
       />
       <FieldInfo field={field} />
     </div>
@@ -153,6 +184,7 @@ export const { useAppForm, withForm } = createFormHook({
     TextField,
     NumericField,
     DatePickerField,
+    SelectField,
   },
   formComponents: {
     SubmitButton,

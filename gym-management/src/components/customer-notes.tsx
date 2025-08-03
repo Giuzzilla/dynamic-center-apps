@@ -1,5 +1,5 @@
 import { DeleteOutlined } from '@ant-design/icons';
-import { Button, Card, List, Modal, message, Popover } from 'antd';
+import { Button, Card, List, Modal, Popover } from 'antd';
 import dayjs from 'dayjs';
 import { CalendarDaysIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -65,7 +65,7 @@ export function CustomerNotes({ customer }: { customer: CustomerDTO }) {
           loading={isPending}
           renderItem={(item) => (
             <List.Item key={item.id}>
-              <Card hoverable style={{ width: '100%' }}>
+              <Card hoverable size="small" style={{ width: '100%' }}>
                 <div className="flex justify-between items-center">
                   <Popover
                     trigger="click"
@@ -80,9 +80,10 @@ export function CustomerNotes({ customer }: { customer: CustomerDTO }) {
                         setEditingNote(null);
                       }
                     }}
+                    className="flex-grow"
                     content={
                       <editForm.AppForm>
-                        <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-2 min-w-96">
                           <editForm.AppField
                             name="note"
                             validators={{

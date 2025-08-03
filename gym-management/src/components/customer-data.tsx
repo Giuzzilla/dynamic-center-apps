@@ -1,17 +1,79 @@
-import { DatePicker, Descriptions, Modal, Switch } from 'antd';
+import { EditOutlined, UploadOutlined } from '@ant-design/icons';
+import { open } from '@tauri-apps/plugin-dialog';
+import { Button, DatePicker, Descriptions, Image, Modal, Switch } from 'antd';
 import dayjs from 'dayjs';
 import { CalendarDaysIcon } from 'lucide-react';
+import { useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
+import {
+  useCustomerImage,
+  useEditCustomer,
+  useEditCustomerImage,
+  useEditCustomerMedicalCertificate,
+} from '@/queries/customers';
+import { EditCustomerForm } from './edit-customer-form';
+
+const { confirm } = Modal;
 
 export function CustomerData({ customer }: { customer: CustomerDTO }) {
+  const { data: image } = useCustomerImage(customer);
+  const { mutateAsync: uploadNewImage } = useEditCustomerImage(customer);
+  const { mutateAsync: editCustomerMedicalCertificate } =
+    useEditCustomerMedicalCertificate(customer.id);
+
+  const [editingData, setEditingData] = useState<boolean>(false);
+  const [addingMedicalCertificate, setAddingMedicalCertificate] =
+    useState<boolean>(false);
+
   return (
     <>
-      <div>
-        <div>
-          <h1>{`${customer.first_name} ${customer.last_name}`}</h1>
-          {customer.nickname && <em>({customer.nickname})</em>}
-          {/* Add your customer data components here */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2 items-center">
+          <Image
+            src={image}
+            className="max-h-96 object-contain"
+            fallback="data:image/png;base64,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"
+          />
+          <div>
+            <Button
+              size="small"
+              type="dashed"
+              className="mx-auto"
+              onClick={async () => {
+                const filePath = await open({
+                  multiple: false,
+                  directory: false,
+                  filters: [
+                    {
+                      name: 'Immagini (.png, .jpg, .jpeg)',
+                      extensions: ['png', 'jpg', 'jpeg'],
+                    },
+                  ],
+                });
+
+                if (!filePath) {
+                  return;
+                }
+
+                confirm({
+                  title: "Sei sicuro di voler cambiare l'immagine?",
+                  onOk: async () => {
+                    uploadNewImage(filePath);
+                  },
+                });
+              }}
+            >
+              <UploadOutlined /> Carica nuova foto
+            </Button>
+          </div>
         </div>
+        <div className="flex gap-2 items-center">
+          <h1>{`${customer.first_name} ${customer.last_name}`}</h1>{' '}
+          <Button size="small" onClick={() => setEditingData(true)}>
+            <EditOutlined />
+          </Button>
+        </div>
+        {customer.nickname && <em>({customer.nickname})</em>}
         <div>
           <h2>Dettagli Cliente</h2>
           <Descriptions
@@ -41,9 +103,26 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
           <h2>Documenti</h2>
           <div className="flex justify-between items-center w-96">
             <div className="flex gap-2 items-center">
-              <Switch
-                checked={customer.medical_certificate_valid_until !== null}
-              />
+              <Button
+                type="text"
+                onClick={() => {
+                  if (customer.medical_certificate_valid_until) {
+                    return confirm({
+                      title:
+                        'Sei sicuro di voler rimuovere il certificato medico?',
+                      onOk: () =>
+                        editCustomerMedicalCertificate({
+                          medical_certificate_valid_until: null,
+                        }),
+                    });
+                  }
+                  setAddingMedicalCertificate(true);
+                }}
+              >
+                <Switch
+                  checked={customer.medical_certificate_valid_until !== null}
+                />
+              </Button>
               <span>Certificato Medico</span>
             </div>
             <div className="flex gap-2 items-center">
@@ -53,6 +132,12 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                   <DatePicker
                     value={dayjs(customer.medical_certificate_valid_until)}
                     allowClear={false}
+                    onChange={async (value) => {
+                      await editCustomerMedicalCertificate({
+                        medical_certificate_valid_until:
+                          value.format('YYYY-MM-DD'),
+                      });
+                    }}
                   />
                 ) : (
                   'Nessun certificato'
@@ -62,8 +147,39 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
           </div>
         </div>
       </div>
-      <Modal title="Scadenza Certificato Medico">
-        <p>Test</p>
+      <Modal
+        title="Scadenza Certificato Medico"
+        open={addingMedicalCertificate}
+        footer={false}
+        onCancel={() => setAddingMedicalCertificate(false)}
+      >
+        <DatePicker
+          value={
+            customer.medical_certificate_valid_until
+              ? dayjs(customer.medical_certificate_valid_until)
+              : null
+          }
+          className="w-full"
+          allowClear={false}
+          onChange={async (value) => {
+            await editCustomerMedicalCertificate({
+              medical_certificate_valid_until: value.format('YYYY-MM-DD'),
+            });
+            setAddingMedicalCertificate(false);
+          }}
+        />
+      </Modal>
+      <Modal
+        title="Modifica Dati Cliente"
+        open={editingData}
+        footer={false}
+        onCancel={() => setEditingData(false)}
+        width={1000}
+      >
+        <EditCustomerForm
+          customer={customer}
+          onComplete={() => setEditingData(false)}
+        />
       </Modal>
     </>
   );

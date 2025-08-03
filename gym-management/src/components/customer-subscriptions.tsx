@@ -1,10 +1,18 @@
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Descriptions, List, Modal, Switch, Table } from 'antd';
+import { Button, Modal, Table } from 'antd';
 import dayjs from 'dayjs';
-import { CalendarDaysIcon, Delete, DeleteIcon, EditIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { CustomerWithSubscriptionsDTO } from '@/bindings';
+import type {
+  CreateSubscriptionDTO,
+  CustomerWithSubscriptionsDTO,
+  EditSubscriptionDTO,
+} from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
+import {
+  useCreateSubscription,
+  useDeleteSubscription,
+  useEditSubscription,
+} from '@/queries/customers';
 
 const { confirm } = Modal;
 
@@ -22,40 +30,46 @@ export function CustomerSubscriptions({
     [editingSubscription, subscriptions],
   );
 
+  const { mutateAsync: createSubscription } = useCreateSubscription();
+  const { mutateAsync: editSubscription } = useEditSubscription(customer.id);
+  const { mutateAsync: deleteSubscription } = useDeleteSubscription(
+    customer.id,
+  );
+
   const addForm = useAppForm({
     defaultValues: {
-      start: dayjs().startOf('day'),
-    },
-
+      start: dayjs().format('YYYY-MM-DD'),
+      end: null,
+      price: null,
+      paid: null,
+      customer_id: customer.id,
+      subscription_type_id: 1,
+    } as CreateSubscriptionDTO,
     onSubmit: async ({ value }) => {
-      const response = await mutateAsync(value);
-      if (response.status === 'error') {
-        return onFail();
-      }
-      return onComplete({ customer: response.data });
+      await createSubscription(value);
+      setAddingSubscription(false);
+      addForm.reset();
     },
   });
 
   const editForm = useAppForm({
     defaultValues: {
+      id: editingSubscriptionData?.id,
       start: editingSubscriptionData?.start,
       end: editingSubscriptionData?.end,
       price: editingSubscriptionData?.price,
       paid: editingSubscriptionData?.paid,
-    },
-
+    } as EditSubscriptionDTO,
     onSubmit: async ({ value }) => {
-      const response = await mutateAsync(value);
-      if (response.status === 'error') {
-        return onFail();
-      }
-      return onComplete({ customer: response.data });
+      await editSubscription(value);
+      setEditingSubscription(null);
+      editForm.reset();
     },
   });
 
   return (
     <>
-      <div className="flex-col gap-2">
+      <div className="flex flex-col gap-4">
         <h2>Abbonamenti</h2>
         <Table
           pagination={false}
@@ -90,9 +104,7 @@ export function CustomerSubscriptions({
                         confirm({
                           title:
                             'Sei veramente sicuro di voler eliminare questo abbonamento?',
-                          onOk: () => {
-                            // Handle delete subscription
-                          },
+                          onOk: () => deleteSubscription(record.id),
                         })
                       }
                     >
@@ -105,14 +117,16 @@ export function CustomerSubscriptions({
           ]}
           dataSource={subscriptions}
         />
-        <Button
-          type="primary"
-          onClick={() => {
-            setAddingSubscription(true);
-          }}
-        >
-          Aggiungi Abbonamento
-        </Button>
+        <div>
+          <Button
+            type="primary"
+            onClick={() => {
+              setAddingSubscription(true);
+            }}
+          >
+            Aggiungi Abbonamento
+          </Button>
+        </div>
       </div>
       <Modal
         title={'Aggiungi abbonamento'}
@@ -125,6 +139,22 @@ export function CustomerSubscriptions({
       >
         <addForm.AppForm>
           <div className="grid grid-cols-2 gap-4 max-w-4xl mb-4">
+            <div className="col-span-2">
+              <addForm.AppField
+                name="subscription_type_id"
+                children={(field) => (
+                  <field.SelectField
+                    label="Tipo Abbonamento"
+                    options={[
+                      { value: 1, label: 'Palestra' },
+                      { value: 2, label: 'Pilates' },
+                    ]}
+                    defaultValue={1}
+                    placeholder="Seleziona il tipo di abbonamento.."
+                  />
+                )}
+              />
+            </div>
             <addForm.AppField
               name="start"
               children={(field) => (

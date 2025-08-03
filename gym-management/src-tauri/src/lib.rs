@@ -5,13 +5,14 @@
 
 use itertools::Itertools;
 
+use chrono::NaiveDate;
 use specta_typescript::Typescript;
 use sqlx::sqlite::SqlitePool;
 use tauri::{AppHandle, Manager};
 use tauri_specta::{collect_commands, Builder};
+
 mod db;
 mod dto;
-mod models;
 mod services;
 
 struct AppState {
@@ -87,68 +88,6 @@ async fn customers(
         .collect())
 }
 
-// #[tauri::command]
-// #[specta::specta]
-// async fn customer(
-//     state: tauri::State<'_, AppState>,
-//     id: i32,
-// ) -> Result<dto::CustomerWithSubscriptionsDTO, ()> {
-//     let db = &state.db;
-
-//     let rows = sqlx::query_file!("src/sql/get_customer.sql", id)
-//         .fetch_all(db)
-//         .await
-//         .expect("Failed to fetch customer");
-
-//     Ok(rows
-//         .into_iter()
-//         .chunk_by(|row| row.id)
-//         .into_iter()
-//         .next()
-//         .map(|(id, group)| {
-//             let mut customer_with_subscriptions = group.peekable();
-
-//             let first = customer_with_subscriptions
-//                 .peek()
-//                 .expect("Group should not be empty");
-
-//             let customer = dto::CustomerDTO {
-//                 id: id as u32,
-//                 first_name: first.first_name.clone(),
-//                 last_name: first.last_name.clone(),
-//                 fiscal_code: first.fiscal_code.clone(),
-//                 nickname: first.nickname.clone(),
-//                 email: first.email.clone(),
-//                 phone_number: first.phone_number.clone(),
-//                 address: first.address.clone(),
-//                 postal_code: first.postal_code.clone(),
-//                 city: first.city.clone(),
-//                 registered_on: first.registered_on,
-//                 birth_date: first.birth_date,
-//                 created_at: first.created_at,
-//                 medical_certificate_valid_until: first.medical_certificate_valid_until,
-//             };
-
-//             let subscriptions = customer_with_subscriptions
-//                 .filter(|row| row.title.is_some())
-//                 .map(|row| dto::SubscriptionDTO {
-//                     id: row.subscription_id as u32,
-//                     title: row.title.expect("Must have title").clone(),
-//                     start: row.start,
-//                     end: row.end,
-//                     price: row.price,
-//                     paid: row.paid,
-//                 })
-//                 .collect();
-
-//             dto::CustomerWithSubscriptionsDTO {
-//                 customer,
-//                 subscriptions,
-//             }
-//         })
-//         .expect("No customer found"))
-// }
-
 #[tauri::command]
 #[specta::specta]
 async fn create_customer(
@@ -167,8 +106,9 @@ async fn create_customer(
         address,
         postal_code,
         city,
-        birth_date
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        birth_date,
+        medical_certificate_valid_until
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING id",
         customer.first_name,
         customer.last_name,
@@ -178,7 +118,8 @@ async fn create_customer(
         customer.address,
         customer.postal_code,
         customer.city,
-        customer.birth_date
+        customer.birth_date,
+        customer.medical_certificate_valid_until
     )
     .fetch_one(db)
     .await
@@ -211,6 +152,139 @@ async fn create_customer(
         created_at: customer_return.created_at,
         medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
     })
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn edit_customer(
+    state: tauri::State<'_, AppState>,
+    edit_customer_dto: dto::EditCustomerDTO,
+) -> Result<dto::CustomerDTO, String> {
+    let db = &state.db;
+
+    let customer = sqlx::query!(
+        "UPDATE customers
+        SET
+            first_name = ?,
+            last_name = ?,
+            fiscal_code = ?,
+            nickname = ?,
+            registered_on = ?,
+            address = ?,
+            postal_code = ?,
+            city = ?,
+            birth_date = ?
+        WHERE id = ?
+        RETURNING
+            id,
+            first_name,
+            last_name,
+            fiscal_code,
+            nickname,
+            birth_date,
+            email,
+            phone_number,
+            address,
+            postal_code,
+            city,
+            registered_on,
+            created_at,
+            medical_certificate_valid_until
+        ",
+        edit_customer_dto.first_name,
+        edit_customer_dto.last_name,
+        edit_customer_dto.fiscal_code,
+        edit_customer_dto.nickname,
+        edit_customer_dto.registered_on,
+        edit_customer_dto.address,
+        edit_customer_dto.postal_code,
+        edit_customer_dto.city,
+        edit_customer_dto.birth_date,
+        edit_customer_dto.id
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel modificare il cliente: {e}");
+        "Fallito nel modificare il cliente".to_string()
+    })
+    .map(|customer_return| dto::CustomerDTO {
+        id: customer_return.id as u32,
+        first_name: customer_return.first_name,
+        last_name: customer_return.last_name,
+        fiscal_code: customer_return.fiscal_code,
+        nickname: customer_return.nickname,
+        birth_date: customer_return.birth_date,
+        email: customer_return.email,
+        phone_number: customer_return.phone_number,
+        address: customer_return.address,
+        postal_code: customer_return.postal_code,
+        city: customer_return.city,
+        registered_on: customer_return.registered_on,
+        created_at: customer_return.created_at,
+        medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
+    })?;
+
+    Ok(customer)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn edit_customer_medical_certificate(
+    state: tauri::State<'_, AppState>,
+    customer_id: u32,
+    medical_certificate_valid_until: Option<NaiveDate>,
+) -> Result<dto::CustomerDTO, String> {
+    let db = &state.db;
+
+    let customer = sqlx::query!(
+        "UPDATE customers
+        SET
+            medical_certificate_valid_until = ?
+        WHERE id = ?
+        RETURNING
+            id,
+            first_name,
+            last_name,
+            fiscal_code,
+            nickname,
+            birth_date,
+            email,
+            phone_number,
+            address,
+            postal_code,
+            city,
+            registered_on,
+            created_at,
+            medical_certificate_valid_until
+        ",
+        medical_certificate_valid_until,
+        customer_id,
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel modificare il certificato medico: {e}");
+        "Fallito nel modificare il certificato medico".to_string()
+    })
+    .map(|customer_return| dto::CustomerDTO {
+        id: customer_return.id as u32,
+        first_name: customer_return.first_name,
+        last_name: customer_return.last_name,
+        fiscal_code: customer_return.fiscal_code,
+        nickname: customer_return.nickname,
+        birth_date: customer_return.birth_date,
+        email: customer_return.email,
+        phone_number: customer_return.phone_number,
+        address: customer_return.address,
+        postal_code: customer_return.postal_code,
+        city: customer_return.city,
+        registered_on: customer_return.registered_on,
+        created_at: customer_return.created_at,
+        medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
+    })?;
+
+    Ok(customer)
 }
 
 #[tauri::command]
@@ -336,6 +410,108 @@ async fn delete_note(state: tauri::State<'_, AppState>, note_id: u32) -> Result<
 
 #[tauri::command]
 #[specta::specta]
+async fn create_subscription(
+    state: tauri::State<'_, AppState>,
+    create_subscription_dto: dto::CreateSubscriptionDTO,
+) -> Result<dto::SubscriptionDTO, String> {
+    let db = &state.db;
+
+    let subscription_id = sqlx::query_scalar!(
+        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid) VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
+        create_subscription_dto.customer_id,
+        create_subscription_dto.subscription_type_id,
+        create_subscription_dto.start,
+        create_subscription_dto.end,
+        create_subscription_dto.price,
+        create_subscription_dto.paid,
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel creare l'abbonamento: {e}");
+        "Fallito nel creare l'abbonamento".to_string()
+    })?;
+
+    let subscription_return = sqlx::query!(
+        "SELECT s.*, st.title FROM subscriptions s INNER JOIN subscription_types st ON st.id = s.subscription_type_id WHERE s.id = ?",
+        subscription_id,
+    ).fetch_one(db).await.map_err(|e| {
+        eprintln!("Fallito nel recuperare l'abbonamento creato: {e}");
+        "Fallito nel recuperare l'abbonamento creato".to_string()
+    }).map(|record| dto::SubscriptionDTO {
+        id: record.id as u32,
+        title: record.title,
+        start: record.start,
+        end: record.end,
+        price: record.price,
+        paid: record.paid,
+    })?;
+
+    Ok(subscription_return)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn edit_subscription(
+    state: tauri::State<'_, AppState>,
+    edit_subscription_dto: dto::EditSubscriptionDTO,
+) -> Result<dto::SubscriptionDTO, String> {
+    let db = &state.db;
+
+    let subscription_id = sqlx::query_scalar!(
+        "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ? WHERE id = ? RETURNING id",
+        edit_subscription_dto.start,
+        edit_subscription_dto.end,
+        edit_subscription_dto.price,
+        edit_subscription_dto.paid,
+        edit_subscription_dto.id,
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel modificare l'abbonamento: {e}");
+        "Fallito nel modificare l'abbonamento".to_string()
+    })?;
+
+    let subscription_return = sqlx::query!(
+        "SELECT s.*, st.title FROM subscriptions s INNER JOIN subscription_types st ON st.id = s.subscription_type_id WHERE s.id = ?",
+        subscription_id,
+    ).fetch_one(db).await.map_err(|e| {
+        eprintln!("Fallito nel recuperare l'abbonamento modificato: {e}");
+        "Fallito nel recuperare l'abbonamento modificato".to_string()
+    }).map(|record| dto::SubscriptionDTO {
+        id: record.id as u32,
+        title: record.title,
+        start: record.start,
+        end: record.end,
+        price: record.price,
+        paid: record.paid,
+    })?;
+
+    Ok(subscription_return)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn delete_subscription(
+    state: tauri::State<'_, AppState>,
+    subscription_id: u32,
+) -> Result<(), String> {
+    let db = &state.db;
+
+    sqlx::query!("DELETE FROM subscriptions WHERE id = ?", subscription_id)
+        .execute(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel eliminare l'abbonamento: {e}");
+            "Fallito nel eliminare l'abbonamento".to_string()
+        })?;
+
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 async fn import_dbf(app: AppHandle, state: tauri::State<'_, AppState>) -> Result<(), String> {
     let mut path = app.path().app_data_dir().expect("failed to get data_dir");
     path.push("PAL.DBF");
@@ -354,9 +530,14 @@ pub fn run() {
         customers,
         // customer,
         create_customer,
+        edit_customer,
+        edit_customer_medical_certificate,
         create_note,
         edit_note,
         delete_note,
+        create_subscription,
+        edit_subscription,
+        delete_subscription,
         delete_all_customers,
         import_dbf,
         customer_notes
@@ -368,7 +549,8 @@ pub fn run() {
         .expect("Failed to export typescript bindings");
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .invoke_handler(builder.invoke_handler())
         .setup(|app| {
             tauri::async_runtime::block_on(async move {

@@ -51,6 +51,7 @@ if (rootElement && !rootElement.innerHTML) {
             colorBgBase: '#fff',
             colorPrimary: '#16a34a',
             colorTextBase: '#000',
+            colorLink: '#16a34a',
           },
           components: {
             Descriptions: {

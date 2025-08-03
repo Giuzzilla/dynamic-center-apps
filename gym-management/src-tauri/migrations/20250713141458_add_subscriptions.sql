@@ -6,7 +6,7 @@ CREATE TABLE subscription_types (
 );
 
 
-INSERT INTO subscription_types (title) VALUES ('Palestra');
+INSERT INTO subscription_types (title) VALUES ('Palestra'), ('Pilates');
 
 
 CREATE TABLE subscriptions (

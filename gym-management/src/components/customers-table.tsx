@@ -1,16 +1,9 @@
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
-import {
-  Button,
-  DatePicker,
-  Select,
-  Switch,
-  Table,
-  type TableColumnsType,
-} from 'antd';
+import { Button, DatePicker, Select, Table, type TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
-import { ArrowRightCircle, Dot } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Dot } from 'lucide-react';
+import { useState } from 'react';
 import type { CustomerWithSubscriptionsDTO } from '@/bindings';
 
 export const CustomersTable = ({
@@ -123,7 +116,7 @@ export const CustomersTable = ({
         return (
           <>
             {subscriptions.map((sub) => (
-              <span
+              <div
                 key={sub.id}
                 className={
                   !sub.end || dayjs(sub.end).isBefore(dayjs())
@@ -132,7 +125,7 @@ export const CustomersTable = ({
                 }
               >
                 {sub.title}: {sub.end ? sub.end : 'Nessuna scadenza'}
-              </span>
+              </div>
             ))}
           </>
         );

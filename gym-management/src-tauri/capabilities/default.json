@@ -7,6 +7,13 @@
   ],
   "permissions": [
     "core:default",
-    "opener:default"
+    "dialog:allow-message",
+    "dialog:allow-open",
+    "fs:read-all",
+    "fs:write-all",
+    {
+      "identifier": "fs:scope",
+      "allow": [{ "path": "$APPDATA" }, { "path": "$APPDATA/**/*" }]
+    }
   ]
 }

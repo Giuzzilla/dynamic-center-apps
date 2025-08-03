@@ -4,8 +4,22 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import {
+  BaseDirectory,
+  copyFile,
+  exists,
+  mkdir,
+  readFile,
+} from '@tauri-apps/plugin-fs';
 import { App as AntdApp } from 'antd';
-import { type CreateCustomerDTO, commands } from '@/bindings';
+import {
+  type CreateCustomerDTO,
+  type CreateSubscriptionDTO,
+  type CustomerDTO,
+  commands,
+  type EditCustomerDTO,
+  type EditSubscriptionDTO,
+} from '@/bindings';
 
 async function fetchNotes(customerId: number) {
   const usersMsg = await commands.customerNotes(customerId);
@@ -116,6 +130,121 @@ export const useDeleteNote = (customerId: number) => {
   });
 };
 
+async function createSubscription(req: CreateSubscriptionDTO) {
+  const response = await commands.createSubscription(req);
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useCreateSubscription = () => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: (req: CreateSubscriptionDTO) => createSubscription(req),
+    onSuccess: async (newSuscription, { customer_id }) => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          const idx = (oldCustomers || []).findIndex(
+            ({ customer }) => customer.id === customer_id,
+          );
+          if (idx === -1) return oldCustomers;
+
+          const newCustomers = [...(oldCustomers || [])];
+          newCustomers[idx] = {
+            customer: newCustomers[idx].customer,
+            subscriptions: [...newCustomers[idx].subscriptions, newSuscription],
+          };
+
+          return newCustomers;
+        },
+      );
+      message.success('Abbonamento aggiunto con successo!');
+    },
+  });
+};
+
+async function editSubscription(req: EditSubscriptionDTO) {
+  const response = await commands.editSubscription(req);
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useEditSubscription = (customerId: number) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: (req: EditSubscriptionDTO) => editSubscription(req),
+    onSuccess: async (editedSubscriptions) => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          const idx = (oldCustomers || []).findIndex(
+            ({ customer }) => customer.id === customerId,
+          );
+          if (idx === -1) return oldCustomers;
+
+          const newCustomers = [...(oldCustomers || [])];
+          const newSubscriptions = newCustomers[idx].subscriptions.map((sub) =>
+            sub.id === editedSubscriptions.id ? editedSubscriptions : sub,
+          );
+          newCustomers[idx] = {
+            customer: newCustomers[idx].customer,
+            subscriptions: newSubscriptions,
+          };
+
+          return newCustomers;
+        },
+      );
+      message.success('Abbonamento modificato con successo!');
+    },
+  });
+};
+
+async function deleteSubscription(subscriptionId: number) {
+  const response = await commands.deleteSubscription(subscriptionId);
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useDeleteSubscription = (customer_id: number) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: (subscriptionId: number) => deleteSubscription(subscriptionId),
+    onSuccess: async (_, subscriptionId) => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          const idx = (oldCustomers || []).findIndex(
+            ({ customer }) => customer.id === customer_id,
+          );
+          if (idx === -1) return oldCustomers;
+          const newCustomers = [...(oldCustomers || [])];
+          newCustomers[idx] = {
+            customer: newCustomers[idx].customer,
+            subscriptions: newCustomers[idx].subscriptions.filter(
+              (sub) => sub.id !== subscriptionId,
+            ),
+          };
+          return newCustomers;
+        },
+      );
+
+      message.success('Abbonamento eliminato con successo');
+    },
+  });
+};
+
 async function fetchCustomers() {
   const customersMsg = await commands.customers();
   if (customersMsg.status === 'error') {
@@ -132,34 +261,174 @@ export const customersQueryOptions = queryOptions({
 export const useCustomers = () => useQuery(customersQueryOptions);
 
 export const useCustomer = (id: number) => {
-  const { data: customers } = useCustomers();
+  const { data: customers, isPending, isError } = useCustomers();
 
-  return useQuery({
-    queryFn: () => {
-      if (!customers) {
-        throw new Error('Customers data not available');
-      }
-      return customers.find(({ customer }) => customer.id === id) || null;
-    },
-    queryKey: ['customer', id],
-    enabled: !!customers,
-  });
+  return {
+    data: (customers || []).find(({ customer }) => customer.id === id) || null,
+    isPending,
+    isError,
+  };
 };
+
+async function createCustomer(req: CreateCustomerDTO) {
+  const response = await commands.createCustomer(req);
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
 
 export const useCreateCustomer = () => {
   const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: (user: CreateCustomerDTO) => commands.createCustomer(user),
+    mutationFn: createCustomer,
     onSuccess: async (customer) => {
-      await queryClient.invalidateQueries(customersQueryOptions);
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          if (oldCustomers === undefined) return undefined;
 
-      if (customer.status === 'error') {
-        message.error('Errore durante la creazione del cliente');
-        return;
-      }
+          return [...oldCustomers, { customer, subscriptions: [] }];
+        },
+      );
       message.success('Utente creato con successo!');
+    },
+    onError: () => message.error('Errore durante la creazione del cliente'),
+  });
+};
+
+async function editCustomer(req: EditCustomerDTO) {
+  const response = await commands.editCustomer(req);
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useEditCustomer = () => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: editCustomer,
+    onSuccess: async (customer) => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          if (oldCustomers === undefined) return undefined;
+
+          return oldCustomers.map((data) =>
+            data.customer.id === customer.id
+              ? { customer, subscriptions: data.subscriptions }
+              : data,
+          );
+        },
+      );
+      message.success('Utente modificato con successo!');
+    },
+    onError: () => message.error('Errore durante la modifica del cliente'),
+  });
+};
+
+async function editCustomerMedicalCertificate(
+  customer_id: number,
+  medical_certificate_valid_until: string | null,
+) {
+  const response = await commands.editCustomerMedicalCertificate(
+    customer_id,
+    medical_certificate_valid_until,
+  );
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useEditCustomerMedicalCertificate = (customer_id: number) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: ({
+      medical_certificate_valid_until,
+    }: {
+      medical_certificate_valid_until: string | null;
+    }) =>
+      editCustomerMedicalCertificate(
+        customer_id,
+        medical_certificate_valid_until,
+      ),
+    onSuccess: async (customer) => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          if (oldCustomers === undefined) return undefined;
+
+          return oldCustomers.map((data) =>
+            data.customer.id === customer.id
+              ? { customer, subscriptions: data.subscriptions }
+              : data,
+          );
+        },
+      );
+      message.success('Utente modificato con successo!');
+    },
+    onError: () => message.error('Errore durante la modifica del cliente'),
+  });
+};
+
+const customerImageOptions = ({
+  fiscal_code,
+  first_name,
+  last_name,
+}: CustomerDTO) =>
+  queryOptions({
+    queryKey: ['customerImage', fiscal_code],
+    queryFn: async () => {
+      const filename = fiscal_code ? fiscal_code : `${first_name}_${last_name}`;
+
+      const array = await readFile(`foto_iscritti/${filename}`, {
+        baseDir: BaseDirectory.AppData,
+      });
+
+      if (!array) return;
+
+      return URL.createObjectURL(new Blob([array.buffer], { type: 'image' }));
+    },
+  });
+
+export const useCustomerImage = (customer: CustomerDTO) =>
+  useQuery(customerImageOptions(customer));
+
+export const useEditCustomerImage = (customer: CustomerDTO) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: async (origFilePath: string) => {
+      if (
+        !(await exists('foto_iscritti', {
+          baseDir: BaseDirectory.AppData,
+        }))
+      ) {
+        await mkdir('foto_iscritti', {
+          baseDir: BaseDirectory.AppData,
+        });
+      }
+
+      const filename = customer.fiscal_code
+        ? customer.fiscal_code
+        : `${customer.first_name}_${customer.last_name}`;
+
+      await copyFile(origFilePath, `foto_iscritti/${filename}`, {
+        toPathBaseDir: BaseDirectory.AppData,
+      });
+
+      await queryClient.invalidateQueries(customerImageOptions(customer));
+
+      await message.success('Immagine caricata con successo!');
     },
   });
 };
