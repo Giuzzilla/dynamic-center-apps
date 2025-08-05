@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import itIT from 'antd/locale/it_IT';
@@ -63,7 +62,6 @@ if (rootElement && !rootElement.innerHTML) {
         <AntdApp>
           <QueryClientProvider client={queryClient}>
             <RouterProvider router={router} />
-            <ReactQueryDevtools client={queryClient} />
           </QueryClientProvider>
         </AntdApp>
       </ConfigProvider>

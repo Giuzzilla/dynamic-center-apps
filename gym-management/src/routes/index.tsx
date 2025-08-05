@@ -1,12 +1,11 @@
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
-import { Button, Input, Modal, Switch } from 'antd';
+import { Button, Input, Modal } from 'antd';
 import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import logo from '@/assets/logo.png';
 import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
-import { useStore } from '@/hooks/use-store';
 
 export const Route = createFileRoute('/')({
   component: Index,
@@ -18,8 +17,6 @@ function Index() {
     useState(false);
 
   const [searchText, setSearchText] = useState<string | null>(null);
-
-  const { showHidden, setShowHidden } = useStore();
 
   return (
     <>
@@ -64,7 +61,6 @@ function Index() {
             Vai alla lista clienti <ArrowRightOutlined />
           </Button>
         </Link>
-        <Switch checked={showHidden} onChange={setShowHidden} />
       </div>
       <Modal
         open={createCustomerModalVisible}

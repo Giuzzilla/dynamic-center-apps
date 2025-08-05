@@ -171,7 +171,7 @@ export function EditCustomerForm({
         </div>
         {showHidden ? (
           <form.AppField name="hidden">
-            {(field) => <field.SwitchField label="Nascosto?" />}
+            {(field) => <field.SwitchField label="N?" />}
           </form.AppField>
         ) : null}
       </div>

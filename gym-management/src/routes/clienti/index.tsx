@@ -68,7 +68,7 @@ export default function Clienti() {
         (showHidden || !customer.hidden)
       );
     });
-  }, [allCustomers, filter]);
+  }, [allCustomers, filter, showHidden]);
 
   if (isPending || isPendingSubTypes) {
     return <Loader />;
