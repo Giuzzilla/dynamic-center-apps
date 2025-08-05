@@ -66,6 +66,7 @@ async fn customers(
                 birth_date: first.birth_date,
                 created_at: first.created_at,
                 medical_certificate_valid_until: first.medical_certificate_valid_until,
+                hidden: first.hidden,
             };
 
             let subscriptions = customer_with_subscriptions
@@ -73,10 +74,12 @@ async fn customers(
                 .map(|row| dto::SubscriptionDTO {
                     id: row.subscription_id as u32,
                     title: row.title.expect("Must have title").clone(),
+                    subscription_type_id: row.subscription_type_id as u32,
                     start: row.start,
                     end: row.end,
                     price: row.price,
                     paid: row.paid,
+                    days: row.days,
                 })
                 .collect();
 
@@ -101,6 +104,8 @@ async fn create_customer(
         first_name,
         last_name,
         fiscal_code,
+        email,
+        phone_number,
         nickname,
         registered_on,
         address,
@@ -108,11 +113,13 @@ async fn create_customer(
         city,
         birth_date,
         medical_certificate_valid_until
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING id",
         customer.first_name,
         customer.last_name,
         customer.fiscal_code,
+        customer.email,
+        customer.phone_number,
         customer.nickname,
         customer.registered_on,
         customer.address,
@@ -151,6 +158,7 @@ async fn create_customer(
         registered_on: customer_return.registered_on,
         created_at: customer_return.created_at,
         medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
+        hidden: customer_return.hidden,
     })
 }
 
@@ -168,6 +176,8 @@ async fn edit_customer(
             first_name = ?,
             last_name = ?,
             fiscal_code = ?,
+            email = ?,
+            phone_number = ?,
             nickname = ?,
             registered_on = ?,
             address = ?,
@@ -189,11 +199,14 @@ async fn edit_customer(
             city,
             registered_on,
             created_at,
-            medical_certificate_valid_until
+            medical_certificate_valid_until,
+            hidden
         ",
         edit_customer_dto.first_name,
         edit_customer_dto.last_name,
         edit_customer_dto.fiscal_code,
+        edit_customer_dto.email,
+        edit_customer_dto.phone_number,
         edit_customer_dto.nickname,
         edit_customer_dto.registered_on,
         edit_customer_dto.address,
@@ -223,6 +236,7 @@ async fn edit_customer(
         registered_on: customer_return.registered_on,
         created_at: customer_return.created_at,
         medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
+        hidden: customer_return.hidden,
     })?;
 
     Ok(customer)
@@ -256,7 +270,8 @@ async fn edit_customer_medical_certificate(
             city,
             registered_on,
             created_at,
-            medical_certificate_valid_until
+            medical_certificate_valid_until,
+            hidden
         ",
         medical_certificate_valid_until,
         customer_id,
@@ -282,6 +297,7 @@ async fn edit_customer_medical_certificate(
         registered_on: customer_return.registered_on,
         created_at: customer_return.created_at,
         medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
+        hidden: customer_return.hidden,
     })?;
 
     Ok(customer)
@@ -417,13 +433,14 @@ async fn create_subscription(
     let db = &state.db;
 
     let subscription_id = sqlx::query_scalar!(
-        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid) VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
+        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
         create_subscription_dto.customer_id,
         create_subscription_dto.subscription_type_id,
         create_subscription_dto.start,
         create_subscription_dto.end,
         create_subscription_dto.price,
         create_subscription_dto.paid,
+        create_subscription_dto.days,
     )
     .fetch_one(db)
     .await
@@ -441,10 +458,12 @@ async fn create_subscription(
     }).map(|record| dto::SubscriptionDTO {
         id: record.id as u32,
         title: record.title,
+        subscription_type_id: record.subscription_type_id as u32,
         start: record.start,
         end: record.end,
         price: record.price,
         paid: record.paid,
+        days: record.days,
     })?;
 
     Ok(subscription_return)
@@ -459,11 +478,12 @@ async fn edit_subscription(
     let db = &state.db;
 
     let subscription_id = sqlx::query_scalar!(
-        "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ? WHERE id = ? RETURNING id",
+        "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ?, days = ? WHERE id = ? RETURNING id",
         edit_subscription_dto.start,
         edit_subscription_dto.end,
         edit_subscription_dto.price,
         edit_subscription_dto.paid,
+        edit_subscription_dto.days,
         edit_subscription_dto.id,
     )
     .fetch_one(db)
@@ -482,10 +502,12 @@ async fn edit_subscription(
     }).map(|record| dto::SubscriptionDTO {
         id: record.id as u32,
         title: record.title,
+        subscription_type_id: record.subscription_type_id as u32,
         start: record.start,
         end: record.end,
         price: record.price,
         paid: record.paid,
+        days: record.days,
     })?;
 
     Ok(subscription_return)
@@ -506,6 +528,110 @@ async fn delete_subscription(
             eprintln!("Fallito nel eliminare l'abbonamento: {e}");
             "Fallito nel eliminare l'abbonamento".to_string()
         })?;
+
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn subscription_types(
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<dto::SubscriptionTypeDTO>, String> {
+    let db = &state.db;
+
+    let types = sqlx::query!("SELECT * FROM subscription_types ORDER BY id",)
+        .fetch_all(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel recuperare i tipi di abbonamenti: {e}");
+            "Fallito nel recuperare i tipi di abbonamenti".to_string()
+        })?
+        .into_iter()
+        .map(|sub_type| dto::SubscriptionTypeDTO {
+            id: sub_type.id as u32,
+            title: sub_type.title,
+            can_have_days: sub_type.can_have_days,
+        })
+        .collect();
+
+    Ok(types)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn create_subscription_type(
+    state: tauri::State<'_, AppState>,
+    title: String,
+    can_have_days: bool,
+) -> Result<dto::SubscriptionTypeDTO, String> {
+    let db = &state.db;
+
+    let sub_type = sqlx::query!(
+        "INSERT INTO subscription_types (title, can_have_days) VALUES (?, ?) RETURNING id, title, can_have_days",
+        title,
+        can_have_days
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel creare il tipo di abbonamento: {e}");
+        "Fallito nel creare il tipo di abbonamento".to_string()
+    })
+    .map(|sub_type| dto::SubscriptionTypeDTO {
+        id: sub_type.id as u32,
+        title: sub_type.title,
+        can_have_days: sub_type.can_have_days,
+    })?;
+
+    Ok(sub_type)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn edit_subscription_type(
+    state: tauri::State<'_, AppState>,
+    req: dto::SubscriptionTypeDTO,
+) -> Result<dto::SubscriptionTypeDTO, String> {
+    let db = &state.db;
+
+    let sub_type = sqlx::query!(
+        "UPDATE subscription_types SET title = ?, can_have_days = ? WHERE id = ? RETURNING id, title, can_have_days",
+        req.title,
+        req.can_have_days,
+        req.id
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel modificare il tipo di abbonamento: {e}");
+        "Fallito nel modificare il tipo di abbonamento".to_string()
+    }).map(|sub_type| dto::SubscriptionTypeDTO {
+            id: sub_type.id as u32,
+            title: sub_type.title,
+            can_have_days: sub_type.can_have_days,
+        })?;
+
+    Ok(sub_type)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn delete_subscription_type(
+    state: tauri::State<'_, AppState>,
+    subscription_type_id: u32,
+) -> Result<(), String> {
+    let db = &state.db;
+
+    sqlx::query!(
+        "DELETE FROM subscription_types WHERE id = ?",
+        subscription_type_id
+    )
+    .execute(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel eliminare il tipo di abbonamento: {e}");
+        "Fallito nel eliminare il tipo di abbonamento".to_string()
+    })?;
 
     Ok(())
 }
@@ -538,6 +664,10 @@ pub fn run() {
         create_subscription,
         edit_subscription,
         delete_subscription,
+        subscription_types,
+        create_subscription_type,
+        edit_subscription_type,
+        delete_subscription_type,
         delete_all_customers,
         import_dbf,
         customer_notes

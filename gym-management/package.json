@@ -30,14 +30,19 @@
     "@tauri-apps/plugin-sql": "~2",
     "@tauri-apps/plugin-upload": "~2",
     "antd": "^5.26.0",
+    "better-xlsx": "^0.7.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.13",
+    "jspdf": "^3.0.1",
+    "jspdf-autotable": "^5.0.2",
     "lucide-react": "^0.469.0",
+    "object-path": "^0.11.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zustand": "^5.0.7"
   },
   "devDependencies": {
     "@tanstack/react-router-devtools": "^1.115.3",

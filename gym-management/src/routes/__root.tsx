@@ -7,7 +7,7 @@ import {
 
 import '../styles/index.css';
 
-import { App as AntdApp, Layout } from 'antd';
+import { Layout } from 'antd';
 import { AppSidebar } from '@/components/app-sidebar';
 
 export const Route = createRootRoute({
@@ -17,7 +17,7 @@ export const Route = createRootRoute({
     return (
       <Layout className="bg-white">
         <AppSidebar currentRoute={routeContext.location.pathname} />
-        <main className="container mx-10 py-10 w-full">
+        <main className="container mx-10 pt-10 w-full">
           <Outlet />
         </main>
       </Layout>

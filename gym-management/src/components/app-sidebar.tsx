@@ -1,12 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Layout, Menu, Tag } from 'antd';
-import {
-  ChartColumn,
-  ClockArrowUp,
-  Files,
-  Settings2,
-  UsersRound,
-} from 'lucide-react';
+import { ChartColumn, Settings2, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import logo from '@/assets/logo.png';
 
@@ -17,26 +11,6 @@ export const pages = [
     title: 'Clienti',
     url: '/clienti',
     icon: UsersRound,
-  },
-  {
-    title: (
-      <>
-        Documenti <Tag className="text-xs text-gray-400">Soon</Tag>
-      </>
-    ),
-    url: '/documenti',
-    icon: Files,
-    disabled: true,
-  },
-  {
-    title: (
-      <>
-        Schede <Tag className="text-xs text-gray-400">Soon</Tag>
-      </>
-    ),
-    url: '/schede',
-    icon: ClockArrowUp,
-    disabled: true,
   },
   {
     title: (
@@ -64,13 +38,15 @@ export function AppSidebar({ currentRoute }: { currentRoute: string }) {
       theme="light"
     >
       <div className="leading-tight">
-        <img src={logo} alt="Gym Logo" />
+        <Link to="/">
+          <img src={logo} alt="Gym Logo" />
+        </Link>
       </div>
       <Menu
         theme="light"
         mode="inline"
         className="h-full w-52"
-        defaultSelectedKeys={[currentRoute.split('/')[1] || 'clienti']}
+        selectedKeys={currentRoute !== '/' ? [currentRoute.split('/')[1]] : []}
         items={pages.map((page) => ({
           key: page.url.split('/')[1],
           label: <Link to={page.url}>{page.title}</Link>,

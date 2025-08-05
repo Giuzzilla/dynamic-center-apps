@@ -29,6 +29,7 @@ pub struct CustomerDTO {
     pub registered_on: Option<NaiveDate>,
     pub medical_certificate_valid_until: Option<NaiveDate>,
     pub created_at: NaiveDateTime,
+    pub hidden: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -37,12 +38,15 @@ pub struct CreateCustomerDTO {
     pub last_name: String,
     pub fiscal_code: String,
     pub nickname: Option<String>,
+    pub email: Option<String>,
+    pub phone_number: Option<String>,
     pub registered_on: NaiveDate,
     pub address: String,
     pub postal_code: String,
     pub city: String,
     pub birth_date: NaiveDate,
     pub medical_certificate_valid_until: Option<NaiveDate>,
+    pub hidden: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -51,12 +55,15 @@ pub struct EditCustomerDTO {
     pub first_name: String,
     pub last_name: String,
     pub fiscal_code: Option<String>,
+    pub email: Option<String>,
+    pub phone_number: Option<String>,
     pub nickname: Option<String>,
     pub registered_on: Option<NaiveDate>,
     pub address: Option<String>,
     pub postal_code: Option<String>,
     pub city: Option<String>,
     pub birth_date: Option<NaiveDate>,
+    pub hidden: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]

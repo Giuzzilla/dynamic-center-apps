@@ -389,7 +389,7 @@ const customerImageOptions = ({
     queryFn: async () => {
       const filename = fiscal_code ? fiscal_code : `${first_name}_${last_name}`;
 
-      const array = await readFile(`foto_iscritti/${filename}`, {
+      const array = await readFile(`dati/foto_iscritti/${filename}`, {
         baseDir: BaseDirectory.AppData,
       });
 
@@ -409,12 +409,13 @@ export const useEditCustomerImage = (customer: CustomerDTO) => {
   return useMutation({
     mutationFn: async (origFilePath: string) => {
       if (
-        !(await exists('foto_iscritti', {
+        !(await exists('dati/foto_iscritti', {
           baseDir: BaseDirectory.AppData,
         }))
       ) {
-        await mkdir('foto_iscritti', {
+        await mkdir('dati/foto_iscritti', {
           baseDir: BaseDirectory.AppData,
+          recursive: true,
         });
       }
 
@@ -422,7 +423,7 @@ export const useEditCustomerImage = (customer: CustomerDTO) => {
         ? customer.fiscal_code
         : `${customer.first_name}_${customer.last_name}`;
 
-      await copyFile(origFilePath, `foto_iscritti/${filename}`, {
+      await copyFile(origFilePath, `dati/foto_iscritti/${filename}`, {
         toPathBaseDir: BaseDirectory.AppData,
       });
 

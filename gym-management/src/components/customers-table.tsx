@@ -1,15 +1,25 @@
-import { ArrowRightOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, DownOutlined } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
-import { Button, DatePicker, Select, Table, type TableColumnsType } from 'antd';
+import {
+  Button,
+  DatePicker,
+  Dropdown,
+  Select,
+  Table,
+  type TableColumnsType,
+} from 'antd';
 import dayjs from 'dayjs';
 import { Dot } from 'lucide-react';
 import { useState } from 'react';
 import type { CustomerWithSubscriptionsDTO } from '@/bindings';
+import useExport from '@/hooks/use-export';
 
 export const CustomersTable = ({
   customers,
+  subscription_type_id_filter,
 }: {
   customers: CustomerWithSubscriptionsDTO[];
+  subscription_type_id_filter: number | null;
 }) => {
   const [certificateDates, setCertificateDates] = useState<
     [dayjs.Dayjs | null, dayjs.Dayjs | null] | null
@@ -21,7 +31,10 @@ export const CustomersTable = ({
   const [subscriptionDates, setSubscriptionDates] = useState<
     [dayjs.Dayjs | null, dayjs.Dayjs | null] | null
   >(null);
-  const [subscriptionTypeFilter, setSubscriptionTypeFilter] = useState<
+  const [subscriptionDaysFilter, setSubscriptionDaysFilter] = useState<
+    ('1' | '2' | '3' | '4' | '5' | '6')[]
+  >([]);
+  const [subscriptionStatusFilter, setSubscriptionStatusFilter] = useState<
     'expired' | 'valid' | 'no_subscription' | null
   >(null);
 
@@ -64,8 +77,8 @@ export const CustomersTable = ({
 
         if (isActive) {
           return (
-            <div className="flex items-center">
-              <Dot size="40px" color="green" />
+            <div className="flex items-center ">
+              <Dot size="40px" color="green" style={{ marginLeft: '-20px' }} />
               <span>Attivo</span>
             </div>
           );
@@ -75,12 +88,16 @@ export const CustomersTable = ({
           <div className="flex items-center">
             {isActive ? (
               <>
-                <Dot size="40px" color="green" />
+                <Dot
+                  size="40px"
+                  color="green"
+                  style={{ marginLeft: '-20px' }}
+                />
                 <span>Attivo</span>
               </>
             ) : (
               <>
-                <Dot size="40px" color="red" />
+                <Dot size="40px" color="red" style={{ marginLeft: '-20px' }} />
                 <span>Inattivo</span>
               </>
             )}
@@ -103,6 +120,27 @@ export const CustomersTable = ({
       },
     },
     {
+      title: 'Stato',
+      // For export (not visible on table)
+      key: 'status_export',
+      hidden: true,
+      render: (_: unknown, record: CustomerWithSubscriptionsDTO) => {
+        const { subscriptions } = record;
+
+        const isActive =
+          subscriptions.length > 0 &&
+          subscriptions.some(
+            (sub) => sub.end && dayjs(sub.end).isAfter(dayjs()),
+          );
+
+        if (isActive) {
+          return 'Attivo';
+        }
+
+        return 'Inattivo';
+      },
+    },
+    {
       title: 'Abbonamento',
       dataIndex: 'subscriptions',
       key: 'subscriptions',
@@ -115,16 +153,41 @@ export const CustomersTable = ({
 
         return (
           <>
-            {subscriptions.map((sub) => (
+            {subscriptions.map((sub, i) => (
               <div
                 key={sub.id}
-                className={
+                className={`${
                   !sub.end || dayjs(sub.end).isBefore(dayjs())
                     ? 'text-red-700'
                     : ''
-                }
+                } ${i !== subscriptions.length - 1 ? 'mb-2' : ''}`}
               >
-                {sub.title}: {sub.end ? sub.end : 'Nessuna scadenza'}
+                <div className="flex flex-col">
+                  <div>
+                    {sub.title}:{' '}
+                    {sub.end
+                      ? dayjs(sub.end).format('DD/MM/YYYY')
+                      : 'Nessuna scadenza'}
+                  </div>
+                  {sub.days && (
+                    <div className="text-gray-400">
+                      {sub.days
+                        .split('')
+                        .map(
+                          (day) =>
+                            ({
+                              '1': 'Lu',
+                              '2': 'Ma',
+                              '3': 'Me',
+                              '4': 'Gi',
+                              '5': 'Ve',
+                              '6': 'Sa',
+                            })[day],
+                        )
+                        .join('-')}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </>
@@ -147,7 +210,37 @@ export const CustomersTable = ({
       filterDropdown: ({ setSelectedKeys, confirm }) => (
         <div className="flex flex-col gap-4 m-4">
           <div>
-            <div>Mostra:</div>
+            <div>Giorni:</div>
+            <Select
+              className="w-full"
+              mode="multiple"
+              placeholder="Filtra per giorni"
+              options={[
+                { label: 'Lunedì', value: '1' },
+                { label: 'Martedì', value: '2' },
+                { label: 'Mercoledì', value: '3' },
+                { label: 'Giovedì', value: '4' },
+                { label: 'Venerdì', value: '5' },
+                { label: 'Sabato', value: '6' },
+              ]}
+              showSearch={false}
+              onChange={(value) => {
+                setSubscriptionDaysFilter(value);
+                setSelectedKeys(
+                  value.length > 0 ||
+                    subscriptionDates ||
+                    subscriptionStatusFilter
+                    ? ['filtered']
+                    : [],
+                );
+                confirm({
+                  closeDropdown: false,
+                });
+              }}
+            />
+          </div>
+          <div>
+            <div>Situazione:</div>
             <Select
               className="w-full"
               options={[
@@ -160,10 +253,15 @@ export const CustomersTable = ({
                 },
               ]}
               defaultValue={null}
+              showSearch={false}
               onChange={(value) => {
-                setSubscriptionTypeFilter(value);
+                setSubscriptionStatusFilter(value);
                 setSelectedKeys(
-                  value !== null || subscriptionDates ? ['filtered'] : [],
+                  value !== null ||
+                    subscriptionDates ||
+                    subscriptionDaysFilter.length > 0
+                    ? ['filtered']
+                    : [],
                 );
                 confirm({
                   closeDropdown: false,
@@ -175,7 +273,10 @@ export const CustomersTable = ({
             <div>Scadenza:</div>
             <DatePicker.RangePicker
               value={subscriptionDates}
-              disabled={subscriptionTypeFilter !== null}
+              disabled={
+                subscriptionStatusFilter !== null ||
+                subscriptionDaysFilter.length > 0
+              }
               allowEmpty={[true, true]}
               allowClear
               onChange={(dates) => {
@@ -200,32 +301,59 @@ export const CustomersTable = ({
         </div>
       ),
       onFilter: (_, record) => {
-        const { subscriptions } = record;
+        const { subscriptions: subscriptionsUnfiltered } = record;
 
-        if (subscriptionTypeFilter === 'no_subscription') {
+        const subscriptions = subscription_type_id_filter
+          ? subscriptionsUnfiltered.filter(
+              (sub) => sub.subscription_type_id === subscription_type_id_filter,
+            )
+          : subscriptionsUnfiltered;
+
+        const subscriptionDaysConditions =
+          subscriptionDaysFilter.length === 0 ||
+          (subscriptions &&
+            subscriptions.length > 0 &&
+            subscriptions.some(
+              (sub) =>
+                (subscription_type_id_filter === null ||
+                  sub.subscription_type_id === subscription_type_id_filter) &&
+                sub.days &&
+                new Set(sub.days.split('')).intersection(
+                  new Set(subscriptionDaysFilter),
+                ).size === subscriptionDaysFilter.length,
+            ));
+
+        if (subscriptionStatusFilter === 'no_subscription') {
           return (
-            !subscriptions ||
-            subscriptions.length === 0 ||
-            subscriptions.every((sub) => sub.end === null)
+            (!subscriptions ||
+              subscriptions.length === 0 ||
+              subscriptions.every((sub) => sub.end === null)) &&
+            subscriptionDaysConditions
           );
         }
 
-        if (subscriptionTypeFilter === 'valid') {
+        if (subscriptionStatusFilter === 'valid') {
           return (
             subscriptions &&
             subscriptions.length > 0 &&
-            subscriptions.some((sub) => dayjs(sub.end).isAfter(dayjs()))
+            subscriptions.some((sub) => dayjs(sub.end).isAfter(dayjs())) &&
+            subscriptionDaysConditions
           );
         }
 
-        if (subscriptionTypeFilter === 'expired') {
+        if (subscriptionStatusFilter === 'expired') {
           return (
             subscriptions &&
             subscriptions.length > 0 &&
             subscriptions.some(
               (sub) => sub.end !== null && dayjs(sub.end).isBefore(dayjs()),
-            )
+            ) &&
+            subscriptionDaysConditions
           );
+        }
+
+        if (subscriptionDaysFilter.length > 0) {
+          return subscriptionDaysConditions;
         }
 
         if (!subscriptionDates) {
@@ -246,6 +374,48 @@ export const CustomersTable = ({
       },
     },
     {
+      title: 'Abbonamento',
+      dataIndex: 'subscriptions',
+      // For export (not visible on table)
+      key: 'subscriptions_export',
+      hidden: true,
+      render: (
+        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
+      ) => {
+        if (!subscriptions || subscriptions.length === 0) {
+          return 'Nessun abbonamento';
+        }
+
+        return subscriptions
+          .map(
+            (sub) =>
+              `${sub.title}: ${
+                sub.end
+                  ? dayjs(sub.end).format('DD/MM/YYYY')
+                  : 'Nessuna scadenza'
+              } ${
+                sub.days
+                  ? sub.days
+                      .split('')
+                      .map(
+                        (day) =>
+                          ({
+                            '1': 'Lu',
+                            '2': 'Ma',
+                            '3': 'Me',
+                            '4': 'Gi',
+                            '5': 'Ve',
+                            '6': 'Sa',
+                          })[day],
+                      )
+                      .join('-')
+                  : ''
+              }`,
+          )
+          .join('\n');
+      },
+    },
+    {
       title: 'Certificato medico',
       dataIndex: ['customer', 'medical_certificate_valid_until'],
       key: 'medical_certificate_valid_until',
@@ -256,7 +426,9 @@ export const CustomersTable = ({
               !date || dayjs(date).isBefore(dayjs()) ? 'text-red-700' : ''
             }
           >
-            {date ? `Scadenza: ${date}` : 'Nessun certificato'}
+            {date
+              ? `Scadenza: ${dayjs(date).format('DD/MM/YYYY')}`
+              : 'Nessun certificato'}
           </span>
         );
       },
@@ -282,6 +454,7 @@ export const CustomersTable = ({
                 { label: 'Senza certificato', value: 'no_certificate' },
               ]}
               defaultValue={null}
+              showSearch={false}
               onChange={(value) => {
                 setCertificateInvalidFor(value);
                 setSelectedKeys(
@@ -354,6 +527,18 @@ export const CustomersTable = ({
       },
     },
     {
+      title: 'Certificato medico',
+      dataIndex: ['customer', 'medical_certificate_valid_until'],
+      // For export (not visible on table)
+      key: 'medical_certificate_valid_until_export',
+      hidden: true,
+      render: (date: string | null) => {
+        return date
+          ? `Scadenza: ${dayjs(date).format('DD/MM/YYYY')}`
+          : 'Nessun certificato';
+      },
+    },
+    {
       title: 'Azioni',
       key: 'action',
       render: (_: unknown, record: CustomerWithSubscriptionsDTO) => {
@@ -369,13 +554,62 @@ export const CustomersTable = ({
     },
   ];
 
+  const [filteredCustomers, setFilteredCustomers] = useState<
+    readonly CustomerWithSubscriptionsDTO[]
+  >([]);
+
+  const { onExcelPrint, onPdfPrint } = useExport({
+    columns,
+    data: customers,
+    dataFiltered: filteredCustomers,
+    fileName: 'export-clienti',
+    pdfTheme: 'striped',
+  });
+
   return (
-    <Table
-      columns={columns}
-      dataSource={customers}
-      rowKey="id"
-      showHeader
-      pagination={{ defaultPageSize: 10 }}
-    />
+    <>
+      <Table
+        columns={columns}
+        dataSource={customers}
+        rowKey="id"
+        showHeader
+        pagination={{ defaultPageSize: 10 }}
+        summary={(currentData) => {
+          if (
+            filteredCustomers.map(({ customer }) => customer.id).join(',') !==
+            currentData.map(({ customer }) => customer.id).join(',')
+          ) {
+            setFilteredCustomers([...currentData]);
+          }
+          return null;
+        }}
+      />
+      <Dropdown
+        menu={{
+          items: [
+            { label: 'Excel', key: 'xlsx' },
+            { label: 'PDF', key: 'pdf' },
+            { label: 'Excel (Tutti)', key: 'xlsx_all' },
+            { label: 'PDF (Tutti)', key: 'pdf_all' },
+          ],
+          onClick: ({ key }) => {
+            if (key === 'xlsx') {
+              onExcelPrint(true);
+            } else if (key === 'pdf') {
+              onPdfPrint(true);
+            } else if (key === 'xlsx_all') {
+              onExcelPrint(false);
+            } else if (key === 'pdf_all') {
+              onPdfPrint(false);
+            }
+          },
+        }}
+      >
+        <Button>
+          Esporta
+          <DownOutlined />
+        </Button>
+      </Dropdown>
+    </>
   );
 };

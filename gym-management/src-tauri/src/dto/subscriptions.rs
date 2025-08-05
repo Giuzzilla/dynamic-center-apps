@@ -7,10 +7,12 @@ use sqlx::FromRow;
 pub struct SubscriptionDTO {
     pub id: u32,
     pub title: String,
+    pub subscription_type_id: u32,
     pub start: Option<NaiveDate>,
     pub end: Option<NaiveDate>,
     pub price: Option<f64>,
     pub paid: Option<f64>,
+    pub days: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -21,6 +23,7 @@ pub struct CreateSubscriptionDTO {
     pub end: Option<NaiveDate>,
     pub price: Option<f64>,
     pub paid: Option<f64>,
+    pub days: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -30,4 +33,12 @@ pub struct EditSubscriptionDTO {
     pub end: Option<NaiveDate>,
     pub price: Option<f64>,
     pub paid: Option<f64>,
+    pub days: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Type)]
+pub struct SubscriptionTypeDTO {
+    pub id: u32,
+    pub title: String,
+    pub can_have_days: bool,
 }

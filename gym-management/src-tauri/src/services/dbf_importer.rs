@@ -16,6 +16,7 @@ struct PartialCustomer {
     city: Option<String>,
     registered_on: Option<NaiveDate>,
     medical_certificate_valid_until: Option<NaiveDate>,
+    hidden: bool,
 }
 
 #[derive(Default, Debug)]
@@ -114,6 +115,9 @@ pub async fn import_dbf_file(
                         .expect("Invalid date"),
                     )
                 }
+                ("FAT", Character(Some(chr))) => {
+                    customer_data.hidden = chr == "A";
+                }
                 ("NOTE", Character(Some(note))) => {
                     let note_record = PartialCustomerNote {
                         note: note.clone(),
@@ -175,7 +179,7 @@ pub async fn import_dbf_file(
         );
 
         sqlx::query!(
-            "INSERT INTO customers (first_name, last_name, birth_date, phone_number, fiscal_code, address, postal_code, city, registered_on, medical_certificate_valid_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO customers (first_name, last_name, birth_date, phone_number, fiscal_code, address, postal_code, city, registered_on, medical_certificate_valid_until, hidden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             first_name,
             last_name,
             customer_data.birth_date,
@@ -185,7 +189,8 @@ pub async fn import_dbf_file(
             customer_data.postal_code,
             customer_data.city,
             customer_data.registered_on,
-            customer_data.medical_certificate_valid_until
+            customer_data.medical_certificate_valid_until,
+            customer_data.hidden
         )
         .execute(db)
         .await?;

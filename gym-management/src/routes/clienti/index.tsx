@@ -1,44 +1,80 @@
 import '../../styles/index.css';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { Button, Input, Modal } from 'antd';
+import { Button, Input, Modal, Segmented } from 'antd';
 import { Loader, PlusIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
 import { CustomersTable } from '@/components/customers-table';
+import { useStore } from '@/hooks/use-store';
 import { queryClient } from '@/main';
 import { customersQueryOptions, useCustomers } from '@/queries/customers';
+import {
+  subscriptionTypesQueryOptions,
+  useSubscriptionTypes,
+} from '@/queries/subscription_types';
 
 export const Route = createFileRoute('/clienti/')({
   component: Clienti,
   loader: () => {
+    queryClient.ensureQueryData(subscriptionTypesQueryOptions);
     queryClient.ensureQueryData(customersQueryOptions);
+  },
+  validateSearch: (search?: Record<string, unknown>) => {
+    const searchText = search?.searchText as string;
+    return { searchText: searchText || null } as { searchText?: string | null };
   },
 });
 
 export default function Clienti() {
-  const [filter, setFilter] = useState<string>('');
+  const { searchText } = Route.useSearch();
+  const [filter, setFilter] = useState<{
+    text: string;
+    subscriptionType: number | null;
+  }>({ text: searchText || '', subscriptionType: null });
   const router = useRouter();
 
+  const { showHidden } = useStore();
+
   const { data: allCustomers, isPending, isError } = useCustomers();
-  const [createCustomerModalVisible, setModalVisible] = useState(false);
+  const [createCustomerModalVisible, setCreateCustomerModalVisible] =
+    useState(false);
+
+  const {
+    data: subTypes,
+    isPending: isPendingSubTypes,
+    isError: isErrorSubTypes,
+  } = useSubscriptionTypes();
 
   const customers = useMemo(() => {
     if (!allCustomers) return [];
-    return allCustomers.filter(({ customer }) => {
+    return allCustomers.filter(({ customer, subscriptions }) => {
+      const { text, subscriptionType } = filter;
+
       return (
-        customer.first_name.toLowerCase().includes(filter.toLowerCase()) ||
-        customer.last_name.toLowerCase().includes(filter.toLowerCase()) ||
-        customer.fiscal_code?.toLowerCase().includes(filter.toLowerCase())
+        (subscriptionType === null ||
+          subscriptions
+            .map((sub) => sub.subscription_type_id)
+            .includes(subscriptionType)) &&
+        (customer.first_name.toLowerCase().includes(text.toLowerCase()) ||
+          customer.last_name.toLowerCase().includes(text.toLowerCase()) ||
+          `${customer.first_name} ${customer.last_name}`
+            .toLowerCase()
+            .includes(text.toLowerCase()) ||
+          `${customer.last_name} ${customer.first_name}`
+            .toLowerCase()
+            .includes(text.toLowerCase()) ||
+          customer.fiscal_code?.toLowerCase().includes(text.toLowerCase())) &&
+        (showHidden || !customer.hidden)
       );
     });
   }, [allCustomers, filter]);
 
-  if (isPending) {
+  if (isPending || isPendingSubTypes) {
     return <Loader />;
   }
 
-  if (isError) {
+  if (isError || isErrorSubTypes) {
     return 'Errore nel caricare gli utenti, chiedere a Giulio';
   }
 
@@ -48,7 +84,10 @@ export default function Clienti() {
         <div className="flex items-center gap-4">
           <h1>Clienti</h1>
           <div className="flex-grow">
-            <Button onClick={() => setModalVisible(true)} type="primary">
+            <Button
+              onClick={() => setCreateCustomerModalVisible(true)}
+              type="primary"
+            >
               <PlusIcon />
               Crea
             </Button>
@@ -58,25 +97,44 @@ export default function Clienti() {
             allowClear
             size="large"
             className="w-72"
+            defaultValue={searchText || ''}
             onChange={(e) => {
-              setFilter(e.target.value);
+              setFilter({ ...filter, text: e.target.value });
             }}
           />
         </div>
+        <div>
+          <Segmented
+            options={[
+              { label: 'Tutti', value: null },
+              ...subTypes.map((type) => ({
+                label: type.title,
+                value: type.id,
+              })),
+            ]}
+            defaultValue={null}
+            onChange={(value) =>
+              setFilter({ ...filter, subscriptionType: value })
+            }
+          />
+        </div>
         <div className="container mx-auto">
-          <CustomersTable customers={customers} />
+          <CustomersTable
+            customers={customers}
+            subscription_type_id_filter={filter.subscriptionType}
+          />
         </div>
       </div>
       <Modal
         open={createCustomerModalVisible}
         footer={null}
-        onCancel={() => setModalVisible(false)}
+        onCancel={() => setCreateCustomerModalVisible(false)}
         title="Crea un nuovo cliente"
         width={1000}
       >
         <CreateCustomerForm
           onComplete={({ customer }: { customer: CustomerDTO }) => {
-            setModalVisible(false);
+            setCreateCustomerModalVisible(false);
             router.navigate({
               to: `/clienti/${customer.id}`,
             });
