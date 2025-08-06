@@ -15,6 +15,7 @@ CREATE TABLE customers (
     medical_certificate_valid_until DATE DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     hidden BOOLEAN NOT NULL DEFAULT FALSE,
+    gym_program_number TEXT DEFAULT NULL,
 
     UNIQUE(fiscal_code)
 );

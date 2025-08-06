@@ -1,11 +1,20 @@
 import { EditOutlined, UploadOutlined } from '@ant-design/icons';
 import { open } from '@tauri-apps/plugin-dialog';
-import { Button, DatePicker, Descriptions, Image, Modal, Switch } from 'antd';
+import {
+  Button,
+  DatePicker,
+  Descriptions,
+  Image,
+  Input,
+  Modal,
+  Switch,
+} from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
 import {
   useCustomerImage,
+  useEditCustomerGymProgramNumber,
   useEditCustomerImage,
   useEditCustomerMedicalCertificate,
 } from '@/queries/customers';
@@ -18,10 +27,16 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
   const { mutateAsync: uploadNewImage } = useEditCustomerImage(customer);
   const { mutateAsync: editCustomerMedicalCertificate } =
     useEditCustomerMedicalCertificate(customer.id);
-
+  const { mutateAsync: editCustomerGymProgramNumber } =
+    useEditCustomerGymProgramNumber(customer.id);
   const [editingData, setEditingData] = useState<boolean>(false);
   const [addingMedicalCertificate, setAddingMedicalCertificate] =
     useState<boolean>(false);
+  const [addingGymProgramNumber, setAddingGymProgramNumber] =
+    useState<boolean>(false);
+  const [typedGymProgramNumber, setTypedGymProgramNumber] = useState<string>(
+    customer.gym_program_number || '',
+  );
 
   return (
     <>
@@ -101,46 +116,89 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
         </div>
         <div>
           <h2>Documenti</h2>
-          <div className="flex justify-between items-center w-96">
-            <div className="flex gap-2 items-center">
-              <Button
-                type="text"
-                onClick={() => {
-                  if (customer.medical_certificate_valid_until) {
-                    return confirm({
-                      title:
-                        'Sei sicuro di voler rimuovere il certificato medico?',
-                      onOk: () =>
-                        editCustomerMedicalCertificate({
-                          medical_certificate_valid_until: null,
-                        }),
-                    });
-                  }
-                  setAddingMedicalCertificate(true);
-                }}
-              >
-                <Switch
-                  checked={customer.medical_certificate_valid_until !== null}
-                />
-              </Button>
-              <span>Certificato Medico</span>
-            </div>
-            <span className="text-black text-opacity-70">
-              {customer.medical_certificate_valid_until ? (
-                <DatePicker
-                  value={dayjs(customer.medical_certificate_valid_until)}
-                  allowClear={false}
-                  onChange={async (value) => {
-                    await editCustomerMedicalCertificate({
-                      medical_certificate_valid_until:
-                        value.format('YYYY-MM-DD'),
-                    });
+          <div className="flex flex-col gap-4">
+            <div className="flex justify-between items-center w-96">
+              <div className="flex gap-2 items-center">
+                <Button
+                  type="text"
+                  onClick={() => {
+                    if (customer.medical_certificate_valid_until) {
+                      return confirm({
+                        title:
+                          'Sei sicuro di voler rimuovere il certificato medico?',
+                        onOk: () =>
+                          editCustomerMedicalCertificate({
+                            medical_certificate_valid_until: null,
+                          }),
+                      });
+                    }
+                    setAddingMedicalCertificate(true);
                   }}
-                />
-              ) : (
-                'Nessun certificato'
-              )}
-            </span>
+                >
+                  <Switch
+                    checked={customer.medical_certificate_valid_until !== null}
+                  />
+                </Button>
+                <span>Certificato Medico</span>
+              </div>
+              <span className="text-black text-opacity-70">
+                {customer.medical_certificate_valid_until ? (
+                  <DatePicker
+                    value={dayjs(customer.medical_certificate_valid_until)}
+                    allowClear={false}
+                    onChange={async (value) => {
+                      await editCustomerMedicalCertificate({
+                        medical_certificate_valid_until:
+                          value.format('YYYY-MM-DD'),
+                      });
+                    }}
+                  />
+                ) : (
+                  'Nessun certificato'
+                )}
+              </span>
+            </div>
+            <div className="flex justify-between items-center w-96">
+              <div className="flex gap-2 items-center">
+                <Button
+                  type="text"
+                  onClick={() => {
+                    if (customer.gym_program_number) {
+                      return confirm({
+                        title:
+                          'Sei sicuro di voler rimuovere il numero scheda?',
+                        onOk: async () => {
+                          await editCustomerGymProgramNumber({
+                            gym_program_number: null,
+                          });
+                          setTypedGymProgramNumber('');
+                        },
+                      });
+                    }
+                    setAddingGymProgramNumber(true);
+                  }}
+                >
+                  <Switch checked={customer.gym_program_number !== null} />
+                </Button>
+                <span>Numero Scheda</span>
+              </div>
+              <span className="text-black text-opacity-70">
+                {customer.gym_program_number ? (
+                  <Input
+                    defaultValue={customer.gym_program_number}
+                    className="max-w-36"
+                    allowClear={false}
+                    onBlur={async (e) => {
+                      await editCustomerGymProgramNumber({
+                        gym_program_number: e.target.value || null,
+                      });
+                    }}
+                  />
+                ) : (
+                  'Nessuna scheda'
+                )}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -165,6 +223,38 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
             setAddingMedicalCertificate(false);
           }}
         />
+      </Modal>
+      <Modal
+        title="Numero scheda"
+        open={addingGymProgramNumber}
+        footer={false}
+        onCancel={() => setAddingGymProgramNumber(false)}
+      >
+        <div className="flex flex-col gap-2">
+          <div>
+            <Input
+              className="w-full"
+              allowClear={false}
+              value={typedGymProgramNumber}
+              onChange={async (e) => {
+                setTypedGymProgramNumber(e.target.value);
+              }}
+            />
+          </div>
+          <div>
+            <Button
+              type="primary"
+              onClick={async () => {
+                await editCustomerGymProgramNumber({
+                  gym_program_number: typedGymProgramNumber || null,
+                });
+                setAddingGymProgramNumber(false);
+              }}
+            >
+              Salva numero scheda
+            </Button>
+          </div>
+        </div>
       </Modal>
       <Modal
         title="Modifica Dati Cliente"

@@ -11,15 +11,18 @@ import {
 import dayjs from 'dayjs';
 import { Dot } from 'lucide-react';
 import { useState } from 'react';
-import type { CustomerWithSubscriptionsDTO } from '@/bindings';
+import type {
+  CustomerWithSubscriptionsDTO,
+  SubscriptionTypeDTO,
+} from '@/bindings';
 import useExport from '@/hooks/use-export';
 
 export const CustomersTable = ({
   customers,
-  subscription_type_id_filter,
+  subscriptionTypeFilter,
 }: {
   customers: CustomerWithSubscriptionsDTO[];
-  subscription_type_id_filter: number | null;
+  subscriptionTypeFilter: SubscriptionTypeDTO | null;
 }) => {
   const [certificateDates, setCertificateDates] = useState<
     [dayjs.Dayjs | null, dayjs.Dayjs | null] | null
@@ -34,9 +37,6 @@ export const CustomersTable = ({
   const [subscriptionDaysFilter, setSubscriptionDaysFilter] = useState<
     ('1' | '2' | '3' | '4' | '5' | '6')[]
   >([]);
-  const [subscriptionStatusFilter, setSubscriptionStatusFilter] = useState<
-    'expired' | 'valid' | 'no_subscription' | null
-  >(null);
 
   const columns: TableColumnsType<CustomerWithSubscriptionsDTO> = [
     {
@@ -141,56 +141,52 @@ export const CustomersTable = ({
       },
     },
     {
-      title: 'Abbonamento',
+      title: 'Scadenza Abbonamento',
       dataIndex: 'subscriptions',
       key: 'subscriptions',
       render: (
         subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
       ) => {
-        if (!subscriptions || subscriptions.length === 0) {
+        const sub = subscriptions?.find(
+          (sub) => sub.subscription_type_id === subscriptionTypeFilter?.id,
+        );
+        if (!subscriptions || subscriptions.length === 0 || !sub) {
           return <span>Nessun abbonamento</span>;
         }
 
         return (
-          <>
-            {subscriptions.map((sub, i) => (
-              <div
-                key={sub.id}
-                className={`${
-                  !sub.end || dayjs(sub.end).isBefore(dayjs())
-                    ? 'text-red-700'
-                    : ''
-                } ${i !== subscriptions.length - 1 ? 'mb-2' : ''}`}
-              >
-                <div className="flex flex-col">
-                  <div>
-                    {sub.title}:{' '}
-                    {sub.end
-                      ? dayjs(sub.end).format('DD/MM/YYYY')
-                      : 'Nessuna scadenza'}
-                  </div>
-                  {sub.days && (
-                    <div className="text-gray-400">
-                      {sub.days
-                        .split('')
-                        .map(
-                          (day) =>
-                            ({
-                              '1': 'Lu',
-                              '2': 'Ma',
-                              '3': 'Me',
-                              '4': 'Gi',
-                              '5': 'Ve',
-                              '6': 'Sa',
-                            })[day],
-                        )
-                        .join('-')}
-                    </div>
-                  )}
-                </div>
+          <div
+            key={sub.id}
+            className={
+              !sub.end || dayjs(sub.end).isBefore(dayjs()) ? 'text-red-700' : ''
+            }
+          >
+            <div className="flex flex-col">
+              <div>
+                {sub.end
+                  ? dayjs(sub.end).format('DD/MM/YYYY')
+                  : 'Nessuna scadenza'}
               </div>
-            ))}
-          </>
+              {sub.days && (
+                <div className="text-gray-400">
+                  {sub.days
+                    .split('')
+                    .map(
+                      (day) =>
+                        ({
+                          '1': 'Lu',
+                          '2': 'Ma',
+                          '3': 'Me',
+                          '4': 'Gi',
+                          '5': 'Ve',
+                          '6': 'Sa',
+                        })[day],
+                    )
+                    .join('-')}
+                </div>
+              )}
+            </div>
+          </div>
         );
       },
       sortDirections: ['ascend'],
@@ -210,73 +206,10 @@ export const CustomersTable = ({
       filterDropdown: ({ setSelectedKeys, confirm }) => (
         <div className="flex flex-col gap-4 m-4">
           <div>
-            <div>Giorni:</div>
-            <Select
-              className="w-full"
-              mode="multiple"
-              placeholder="Filtra per giorni"
-              options={[
-                { label: 'Lunedì', value: '1' },
-                { label: 'Martedì', value: '2' },
-                { label: 'Mercoledì', value: '3' },
-                { label: 'Giovedì', value: '4' },
-                { label: 'Venerdì', value: '5' },
-                { label: 'Sabato', value: '6' },
-              ]}
-              showSearch={false}
-              onChange={(value) => {
-                setSubscriptionDaysFilter(value);
-                setSelectedKeys(
-                  value.length > 0 ||
-                    subscriptionDates ||
-                    subscriptionStatusFilter
-                    ? ['filtered']
-                    : [],
-                );
-                confirm({
-                  closeDropdown: false,
-                });
-              }}
-            />
-          </div>
-          <div>
-            <div>Situazione:</div>
-            <Select
-              className="w-full"
-              options={[
-                { label: 'Tutti', value: null },
-                { label: 'Abbonamenti attivi', value: 'valid' },
-                { label: 'Abbonamenti scaduti', value: 'expired' },
-                {
-                  label: 'Senza abbonamento / scadenza',
-                  value: 'no_subscription',
-                },
-              ]}
-              defaultValue={null}
-              showSearch={false}
-              onChange={(value) => {
-                setSubscriptionStatusFilter(value);
-                setSelectedKeys(
-                  value !== null ||
-                    subscriptionDates ||
-                    subscriptionDaysFilter.length > 0
-                    ? ['filtered']
-                    : [],
-                );
-                confirm({
-                  closeDropdown: false,
-                });
-              }}
-            />
-          </div>
-          <div>
             <div>Scadenza:</div>
             <DatePicker.RangePicker
               value={subscriptionDates}
-              disabled={
-                subscriptionStatusFilter !== null ||
-                subscriptionDaysFilter.length > 0
-              }
+              disabled={subscriptionDaysFilter.length > 0}
               allowEmpty={[true, true]}
               allowClear
               onChange={(dates) => {
@@ -298,84 +231,74 @@ export const CustomersTable = ({
               }}
             />
           </div>
+          <div>
+            <div>Giorni:</div>
+            <Select
+              className="w-full"
+              mode="multiple"
+              placeholder="Filtra per giorni"
+              options={[
+                { label: 'Lunedì', value: '1' },
+                { label: 'Martedì', value: '2' },
+                { label: 'Mercoledì', value: '3' },
+                { label: 'Giovedì', value: '4' },
+                { label: 'Venerdì', value: '5' },
+                { label: 'Sabato', value: '6' },
+              ]}
+              showSearch={false}
+              onChange={(value) => {
+                setSubscriptionDaysFilter(value);
+                setSelectedKeys(
+                  value.length > 0 || subscriptionDates ? ['filtered'] : [],
+                );
+                confirm({
+                  closeDropdown: false,
+                });
+              }}
+            />
+          </div>
         </div>
       ),
       onFilter: (_, record) => {
         const { subscriptions: subscriptionsUnfiltered } = record;
 
-        const subscriptions = subscription_type_id_filter
-          ? subscriptionsUnfiltered.filter(
-              (sub) => sub.subscription_type_id === subscription_type_id_filter,
-            )
-          : subscriptionsUnfiltered;
+        const sub = subscriptionTypeFilter
+          ? subscriptionsUnfiltered.find(
+              (sub) => sub.subscription_type_id === subscriptionTypeFilter.id,
+            ) || null
+          : null;
 
-        const subscriptionDaysConditions =
-          subscriptionDaysFilter.length === 0 ||
-          (subscriptions &&
-            subscriptions.length > 0 &&
-            subscriptions.some(
-              (sub) =>
-                (subscription_type_id_filter === null ||
-                  sub.subscription_type_id === subscription_type_id_filter) &&
-                sub.days &&
-                // @ts-ignore
-                new Set(sub.days.split('')).intersection(
-                  new Set(subscriptionDaysFilter),
-                ).size === subscriptionDaysFilter.length,
-            ));
-
-        if (subscriptionStatusFilter === 'no_subscription') {
-          return (
-            (!subscriptions ||
-              subscriptions.length === 0 ||
-              subscriptions.every((sub) => sub.end === null)) &&
-            subscriptionDaysConditions
-          );
-        }
-
-        if (subscriptionStatusFilter === 'valid') {
-          return (
-            subscriptions &&
-            subscriptions.length > 0 &&
-            subscriptions.some((sub) => dayjs(sub.end).isAfter(dayjs())) &&
-            subscriptionDaysConditions
-          );
-        }
-
-        if (subscriptionStatusFilter === 'expired') {
-          return (
-            subscriptions &&
-            subscriptions.length > 0 &&
-            subscriptions.some(
-              (sub) => sub.end !== null && dayjs(sub.end).isBefore(dayjs()),
-            ) &&
-            subscriptionDaysConditions
-          );
-        }
+        if (!sub) return false;
 
         if (subscriptionDaysFilter.length > 0) {
-          return subscriptionDaysConditions;
+          if (!sub.days) return false;
+
+          // @ts-ignore
+          const inCommon = new Set(sub.days.split('')).intersection(
+            new Set(subscriptionDaysFilter),
+          ) as Set<string>;
+
+          return (
+            subscriptionDaysFilter.length === 0 ||
+            inCommon.size === subscriptionDaysFilter.length
+          );
         }
 
         if (!subscriptionDates) {
           return true;
         }
 
-        if (!subscriptions || subscriptions.length === 0) {
-          return false;
-        }
-
         const [start, end] = subscriptionDates;
 
-        return subscriptions.some(
-          (sub) =>
-            (start === null || (sub.end && dayjs(sub.end).isAfter(start))) &&
-            (end === null || (sub.end && dayjs(sub.end).isBefore(end))),
+        return (
+          (start === null ||
+            (sub.end !== null && dayjs(sub.end).isAfter(start))) &&
+          (end === null || (sub.end !== null && dayjs(sub.end).isBefore(end)))
         );
       },
     },
     {
-      title: 'Abbonamento',
+      title: 'Scadenza Abbonamento',
       dataIndex: 'subscriptions',
       // For export (not visible on table)
       key: 'subscriptions_export',
@@ -383,41 +306,38 @@ export const CustomersTable = ({
       render: (
         subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
       ) => {
-        if (!subscriptions || subscriptions.length === 0) {
+        const sub = subscriptions?.find(
+          (sub) => sub.subscription_type_id === subscriptionTypeFilter?.id,
+        );
+
+        if (!subscriptions || subscriptions.length === 0 || !sub) {
           return 'Nessun abbonamento';
         }
 
-        return subscriptions
-          .map(
-            (sub) =>
-              `${sub.title}: ${
-                sub.end
-                  ? dayjs(sub.end).format('DD/MM/YYYY')
-                  : 'Nessuna scadenza'
-              } ${
-                sub.days
-                  ? sub.days
-                      .split('')
-                      .map(
-                        (day) =>
-                          ({
-                            '1': 'Lu',
-                            '2': 'Ma',
-                            '3': 'Me',
-                            '4': 'Gi',
-                            '5': 'Ve',
-                            '6': 'Sa',
-                          })[day],
-                      )
-                      .join('-')
-                  : ''
-              }`,
-          )
-          .join('\n');
+        return `${
+          sub.end ? dayjs(sub.end).format('DD/MM/YYYY') : 'Nessuna scadenza'
+        } ${
+          sub.days
+            ? sub.days
+                .split('')
+                .map(
+                  (day) =>
+                    ({
+                      '1': 'Lu',
+                      '2': 'Ma',
+                      '3': 'Me',
+                      '4': 'Gi',
+                      '5': 'Ve',
+                      '6': 'Sa',
+                    })[day],
+                )
+                .join('-')
+            : ''
+        }`;
       },
     },
     {
-      title: 'Certificato medico',
+      title: 'Scadenza Certificato',
       dataIndex: ['customer', 'medical_certificate_valid_until'],
       key: 'medical_certificate_valid_until',
       render: (date: string | null) => {
@@ -427,9 +347,7 @@ export const CustomersTable = ({
               !date || dayjs(date).isBefore(dayjs()) ? 'text-red-700' : ''
             }
           >
-            {date
-              ? `Scadenza: ${dayjs(date).format('DD/MM/YYYY')}`
-              : 'Nessun certificato'}
+            {date ? dayjs(date).format('DD/MM/YYYY') : 'Nessun certificato'}
           </span>
         );
       },
@@ -528,15 +446,13 @@ export const CustomersTable = ({
       },
     },
     {
-      title: 'Certificato medico',
+      title: 'Scadenza Certificato',
       dataIndex: ['customer', 'medical_certificate_valid_until'],
       // For export (not visible on table)
       key: 'medical_certificate_valid_until_export',
       hidden: true,
       render: (date: string | null) => {
-        return date
-          ? `Scadenza: ${dayjs(date).format('DD/MM/YYYY')}`
-          : 'Nessun certificato';
+        return date ? dayjs(date).format('DD/MM/YYYY') : 'Nessun certificato';
       },
     },
     {
@@ -563,7 +479,7 @@ export const CustomersTable = ({
     columns,
     data: customers,
     dataFiltered: filteredCustomers,
-    fileName: 'export-clienti',
+    fileName: `export-clienti-${subscriptionTypeFilter?.title}`,
     pdfTheme: 'striped',
   });
 
@@ -574,7 +490,10 @@ export const CustomersTable = ({
         dataSource={customers}
         rowKey="id"
         showHeader
-        pagination={{ defaultPageSize: 10 }}
+        pagination={{
+          defaultPageSize: 10,
+          pageSizeOptions: [10, 20, 50, 100, 1000],
+        }}
         summary={(currentData) => {
           if (
             filteredCustomers.map(({ customer }) => customer.id).join(',') !==
@@ -588,8 +507,8 @@ export const CustomersTable = ({
       <Dropdown
         menu={{
           items: [
-            { label: 'Excel', key: 'xlsx' },
-            { label: 'PDF', key: 'pdf' },
+            { label: 'Excel (Filtrati)', key: 'xlsx' },
+            { label: 'PDF (Filtrati)', key: 'pdf' },
             { label: 'Excel (Tutti)', key: 'xlsx_all' },
             { label: 'PDF (Tutti)', key: 'pdf_all' },
           ],

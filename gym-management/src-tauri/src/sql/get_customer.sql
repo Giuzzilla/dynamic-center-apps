@@ -4,6 +4,7 @@ SELECT
     customers.last_name,
     customers.fiscal_code,
     customers.medical_certificate_valid_until,
+    customers.gym_program_number,
     customers.hidden,
     subscriptions.id AS subscription_id,
     subscription_types.title,

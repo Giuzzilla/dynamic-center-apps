@@ -379,6 +379,49 @@ export const useEditCustomerMedicalCertificate = (customer_id: number) => {
   });
 };
 
+async function editCustomerGymProgramNumber(
+  customer_id: number,
+  gym_program_number: string | null,
+) {
+  const response = await commands.editCustomerGymProgramNumber(
+    customer_id,
+    gym_program_number,
+  );
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useEditCustomerGymProgramNumber = (customer_id: number) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: ({
+      gym_program_number,
+    }: {
+      gym_program_number: string | null;
+    }) => editCustomerGymProgramNumber(customer_id, gym_program_number),
+    onSuccess: async (customer) => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          if (oldCustomers === undefined) return undefined;
+
+          return oldCustomers.map((data) =>
+            data.customer.id === customer.id
+              ? { customer, subscriptions: data.subscriptions }
+              : data,
+          );
+        },
+      );
+      message.success('Utente modificato con successo!');
+    },
+    onError: () => message.error('Errore durante la modifica del cliente'),
+  });
+};
+
 const customerImageOptions = ({
   fiscal_code,
   first_name,

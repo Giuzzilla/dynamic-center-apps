@@ -67,6 +67,7 @@ async fn customers(
                 created_at: first.created_at,
                 medical_certificate_valid_until: first.medical_certificate_valid_until,
                 hidden: first.hidden,
+                gym_program_number: first.gym_program_number.clone(),
             };
 
             let subscriptions = customer_with_subscriptions
@@ -111,9 +112,8 @@ async fn create_customer(
         address,
         postal_code,
         city,
-        birth_date,
-        medical_certificate_valid_until
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        birth_date
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING id",
         customer.first_name,
         customer.last_name,
@@ -126,7 +126,6 @@ async fn create_customer(
         customer.postal_code,
         customer.city,
         customer.birth_date,
-        customer.medical_certificate_valid_until
     )
     .fetch_one(db)
     .await
@@ -159,6 +158,7 @@ async fn create_customer(
         created_at: customer_return.created_at,
         medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
         hidden: customer_return.hidden,
+        gym_program_number: customer_return.gym_program_number,
     })
 }
 
@@ -200,7 +200,8 @@ async fn edit_customer(
             registered_on,
             created_at,
             medical_certificate_valid_until,
-            hidden
+            hidden,
+            gym_program_number
         ",
         edit_customer_dto.first_name,
         edit_customer_dto.last_name,
@@ -237,6 +238,7 @@ async fn edit_customer(
         created_at: customer_return.created_at,
         medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
         hidden: customer_return.hidden,
+        gym_program_number: customer_return.gym_program_number,
     })?;
 
     Ok(customer)
@@ -271,7 +273,8 @@ async fn edit_customer_medical_certificate(
             registered_on,
             created_at,
             medical_certificate_valid_until,
-            hidden
+            hidden,
+            gym_program_number
         ",
         medical_certificate_valid_until,
         customer_id,
@@ -298,6 +301,70 @@ async fn edit_customer_medical_certificate(
         created_at: customer_return.created_at,
         medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
         hidden: customer_return.hidden,
+        gym_program_number: customer_return.gym_program_number,
+    })?;
+
+    Ok(customer)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn edit_customer_gym_program_number(
+    state: tauri::State<'_, AppState>,
+    customer_id: u32,
+    gym_program_number: Option<String>,
+) -> Result<dto::CustomerDTO, String> {
+    let db = &state.db;
+
+    let customer = sqlx::query!(
+        "UPDATE customers
+        SET
+            gym_program_number = ?
+        WHERE id = ?
+        RETURNING
+            id,
+            first_name,
+            last_name,
+            fiscal_code,
+            nickname,
+            birth_date,
+            email,
+            phone_number,
+            address,
+            postal_code,
+            city,
+            registered_on,
+            created_at,
+            medical_certificate_valid_until,
+            hidden,
+            gym_program_number
+        ",
+        gym_program_number,
+        customer_id,
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel modificare il certificato medico: {e}");
+        "Fallito nel modificare il certificato medico".to_string()
+    })
+    .map(|customer_return| dto::CustomerDTO {
+        id: customer_return.id as u32,
+        first_name: customer_return.first_name,
+        last_name: customer_return.last_name,
+        fiscal_code: customer_return.fiscal_code,
+        nickname: customer_return.nickname,
+        birth_date: customer_return.birth_date,
+        email: customer_return.email,
+        phone_number: customer_return.phone_number,
+        address: customer_return.address,
+        postal_code: customer_return.postal_code,
+        city: customer_return.city,
+        registered_on: customer_return.registered_on,
+        created_at: customer_return.created_at,
+        medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
+        hidden: customer_return.hidden,
+        gym_program_number: customer_return.gym_program_number,
     })?;
 
     Ok(customer)
@@ -658,6 +725,7 @@ pub fn run() {
         create_customer,
         edit_customer,
         edit_customer_medical_certificate,
+        edit_customer_gym_program_number,
         create_note,
         edit_note,
         delete_note,

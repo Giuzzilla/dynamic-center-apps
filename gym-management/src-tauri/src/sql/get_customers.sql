@@ -14,6 +14,7 @@ SELECT
     customers.created_at,
     customers.medical_certificate_valid_until,
     customers.hidden,
+    customers.gym_program_number,
     subscriptions.id AS subscription_id,
     subscription_types.title,
     subscription_types.id AS subscription_type_id,

@@ -28,10 +28,6 @@ export const Route = createFileRoute('/clienti/')({
 
 export default function Clienti() {
   const { searchText } = Route.useSearch();
-  const [filter, setFilter] = useState<{
-    text: string;
-    subscriptionType: number | null;
-  }>({ text: searchText || '', subscriptionType: null });
   const router = useRouter();
 
   const { showHidden } = useStore();
@@ -46,16 +42,27 @@ export default function Clienti() {
     isError: isErrorSubTypes,
   } = useSubscriptionTypes();
 
+  const [filter, setFilter] = useState<{
+    text: string;
+    subscriptionType: number | null;
+  }>({
+    text: searchText || '',
+    subscriptionType: subTypes ? subTypes[0].id : 1,
+  });
+
   const customers = useMemo(() => {
     if (!allCustomers) return [];
     return allCustomers.filter(({ customer, subscriptions }) => {
       const { text, subscriptionType } = filter;
 
+      if (subscriptionType === null) {
+        return subscriptions.length === 0;
+      }
+
       return (
-        (subscriptionType === null ||
-          subscriptions
-            .map((sub) => sub.subscription_type_id)
-            .includes(subscriptionType)) &&
+        subscriptions
+          .map((sub) => sub.subscription_type_id)
+          .includes(subscriptionType) &&
         (customer.first_name.toLowerCase().includes(text.toLowerCase()) ||
           customer.last_name.toLowerCase().includes(text.toLowerCase()) ||
           `${customer.first_name} ${customer.last_name}`
@@ -83,6 +90,7 @@ export default function Clienti() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <h1>Clienti</h1>
+          <em className="text-gray-500">({customers.length})</em>
           <div className="flex-grow">
             <Button
               onClick={() => setCreateCustomerModalVisible(true)}
@@ -106,13 +114,13 @@ export default function Clienti() {
         <div>
           <Segmented
             options={[
-              { label: 'Tutti', value: null },
               ...subTypes.map((type) => ({
                 label: type.title,
                 value: type.id,
               })),
+              { label: 'No abbonamento', value: null },
             ]}
-            defaultValue={null}
+            defaultValue={subTypes[0]?.id || 1}
             onChange={(value) =>
               setFilter({ ...filter, subscriptionType: value })
             }
@@ -121,7 +129,10 @@ export default function Clienti() {
         <div className="container mx-auto">
           <CustomersTable
             customers={customers}
-            subscription_type_id_filter={filter.subscriptionType}
+            subscriptionTypeFilter={
+              subTypes.find((type) => type.id === filter.subscriptionType) ||
+              null
+            }
           />
         </div>
       </div>

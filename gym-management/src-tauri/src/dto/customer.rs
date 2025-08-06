@@ -30,6 +30,7 @@ pub struct CustomerDTO {
     pub medical_certificate_valid_until: Option<NaiveDate>,
     pub created_at: NaiveDateTime,
     pub hidden: bool,
+    pub gym_program_number: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -45,7 +46,6 @@ pub struct CreateCustomerDTO {
     pub postal_code: String,
     pub city: String,
     pub birth_date: NaiveDate,
-    pub medical_certificate_valid_until: Option<NaiveDate>,
     pub hidden: bool,
 }
 
