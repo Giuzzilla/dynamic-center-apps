@@ -69,20 +69,20 @@ function Clienti() {
     },
   });
 
-  const { mutate: deleteCustomers, status: deleteStatus } = useMutation({
-    mutationFn: () => commands.deleteAllCustomers(),
-    onSuccess: (data) => {
-      if (data.status === 'error') {
-        alert(
-          `Errore durante l'eliminazione di tutti i clienti (riportare a Giulio): ${data.error}`,
-        );
-        return;
-      }
-      alert('Tutti i clienti sono stati eliminati!');
+  // const { mutate: deleteCustomers, status: deleteStatus } = useMutation({
+  //   mutationFn: () => commands.deleteAllCustomers(),
+  //   onSuccess: (data) => {
+  //     if (data.status === 'error') {
+  //       alert(
+  //         `Errore durante l'eliminazione di tutti i clienti (riportare a Giulio): ${data.error}`,
+  //       );
+  //       return;
+  //     }
+  //     alert('Tutti i clienti sono stati eliminati!');
 
-      queryClient.invalidateQueries(customersQueryOptions);
-    },
-  });
+  //     queryClient.invalidateQueries(customersQueryOptions);
+  //   },
+  // });
 
   return (
     <>
@@ -99,7 +99,7 @@ function Clienti() {
             Importa PAL.DBF
           </Button>
 
-          <Button
+          {/* <Button
             type="primary"
             disabled={deleteStatus === 'pending'}
             danger
@@ -115,7 +115,7 @@ function Clienti() {
             }
           >
             Elimina tutti i clienti
-          </Button>
+          </Button> */}
         </div>
         <h2>Gestione tipi abbonamenti</h2>
         <div>
