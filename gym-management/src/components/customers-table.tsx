@@ -211,6 +211,7 @@ export const CustomersTable = ({
               value={subscriptionDates}
               disabled={subscriptionDaysFilter.length > 0}
               allowEmpty={[true, true]}
+              format={'DD/MM/YYYY'}
               allowClear
               onChange={(dates) => {
                 if (!dates) {
@@ -392,6 +393,7 @@ export const CustomersTable = ({
               disabled={certificateInvalidFor !== null}
               allowEmpty={[true, true]}
               allowClear
+              format={'DD/MM/YYYY'}
               onChange={(dates) => {
                 if (!dates) {
                   setCertificateDates(null);

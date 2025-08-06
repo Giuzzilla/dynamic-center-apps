@@ -146,6 +146,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                   <DatePicker
                     value={dayjs(customer.medical_certificate_valid_until)}
                     allowClear={false}
+                    format={'DD/MM/YYYY'}
                     onChange={async (value) => {
                       await editCustomerMedicalCertificate({
                         medical_certificate_valid_until:
@@ -216,6 +217,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
           }
           className="w-full"
           allowClear={false}
+          format={'DD/MM/YYYY'}
           onChange={async (value) => {
             await editCustomerMedicalCertificate({
               medical_certificate_valid_until: value.format('YYYY-MM-DD'),

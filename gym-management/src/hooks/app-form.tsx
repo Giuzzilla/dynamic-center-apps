@@ -165,6 +165,7 @@ const DatePickerField = ({
         name={field.name}
         value={field.state.value ? dayjs(field.state.value) : null}
         allowClear={allowClear}
+        format={'DD/MM/YYYY'}
         onChange={(date) => field.handleChange(date.format('YYYY-MM-DD'))}
         placeholder={placeholder}
         className="w-full"

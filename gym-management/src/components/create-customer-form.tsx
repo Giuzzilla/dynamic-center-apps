@@ -31,7 +31,7 @@ export function CreateCustomerForm({
           name="first_name"
           validators={{
             onSubmit: ({ value }) =>
-              !value || value.length < 3 ? 'Il nome è richiesto' : undefined,
+              !value || value.length < 2 ? 'Il nome è richiesto' : undefined,
           }}
         >
           {(field) => (
@@ -42,7 +42,7 @@ export function CreateCustomerForm({
           name="last_name"
           validators={{
             onSubmit: ({ value }) =>
-              !value || value.length < 3 ? 'Il cognome è richiesto' : undefined,
+              !value || value.length < 2 ? 'Il cognome è richiesto' : undefined,
           }}
         >
           {(field) => (
@@ -121,7 +121,7 @@ export function CreateCustomerForm({
           name="address"
           validators={{
             onSubmit: ({ value }) =>
-              !value || value.length < 5
+              !value || value.length < 3
                 ? "L'indirizzo è richiesto"
                 : undefined,
           }}
@@ -157,7 +157,7 @@ export function CreateCustomerForm({
               name="city"
               validators={{
                 onSubmit: ({ value }) =>
-                  !value || value.length < 3
+                  !value || value.length < 2
                     ? 'Il comune è richiesto'
                     : undefined,
               }}
