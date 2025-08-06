@@ -395,7 +395,9 @@ const customerImageOptions = ({
 
       if (!array) return;
 
-      return URL.createObjectURL(new Blob([array.buffer], { type: 'image' }));
+      return URL.createObjectURL(
+        new Blob([array.buffer as BlobPart], { type: 'image' }),
+      );
     },
   });
 

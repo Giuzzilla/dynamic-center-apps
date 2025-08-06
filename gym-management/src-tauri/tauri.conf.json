@@ -32,6 +32,11 @@
         "files": {}
       }
     },
+    "windows": {
+      "wix": {
+        "language": "it-IT"
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

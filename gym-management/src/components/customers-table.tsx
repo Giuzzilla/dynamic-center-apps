@@ -318,6 +318,7 @@ export const CustomersTable = ({
                 (subscription_type_id_filter === null ||
                   sub.subscription_type_id === subscription_type_id_filter) &&
                 sub.days &&
+                // @ts-ignore
                 new Set(sub.days.split('')).intersection(
                   new Set(subscriptionDaysFilter),
                 ).size === subscriptionDaysFilter.length,
