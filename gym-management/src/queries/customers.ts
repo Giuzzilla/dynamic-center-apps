@@ -144,7 +144,7 @@ export const useCreateSubscription = () => {
 
   return useMutation({
     mutationFn: (req: CreateSubscriptionDTO) => createSubscription(req),
-    onSuccess: async (newSuscription, { customer_id }) => {
+    onSuccess: (newSuscription, { customer_id }) => {
       queryClient.setQueryData(
         customersQueryOptions.queryKey,
         (oldCustomers) => {

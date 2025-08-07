@@ -144,9 +144,9 @@ export default function Clienti() {
         width={1000}
       >
         <CreateCustomerForm
-          onComplete={({ customer }: { customer: CustomerDTO }) => {
+          onComplete={async ({ customer }: { customer: CustomerDTO }) => {
             setCreateCustomerModalVisible(false);
-            router.navigate({
+            await router.navigate({
               to: `/clienti/${customer.id}`,
             });
           }}

@@ -184,7 +184,7 @@ function SubmitButton({ label }: { label: string }) {
           type="primary"
           disabled={isSubmitting}
           loading={isSubmitting}
-          onClick={() => form.handleSubmit()}
+          onClick={async () => await form.handleSubmit()}
         >
           {label}
         </Button>
