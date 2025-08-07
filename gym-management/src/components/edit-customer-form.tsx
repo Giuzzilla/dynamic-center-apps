@@ -175,7 +175,7 @@ export function EditCustomerForm({
           </form.AppField>
         ) : null}
       </div>
-      <form.SubmitButton label="Modifica Cliente" />
+      <form.SubmitButton label="Modifica Cliente" submitOnEnter />
     </form.AppForm>
   );
 }

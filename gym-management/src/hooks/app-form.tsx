@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-form';
 import { Button, DatePicker, Input, Select, Switch } from 'antd';
 import dayjs from 'dayjs';
+import { useCallback, useEffect } from 'react';
 
 function FieldInfo({ field }: { field: AnyFieldApi }) {
   return (
@@ -175,8 +176,37 @@ const DatePickerField = ({
   );
 };
 
-function SubmitButton({ label }: { label: string }) {
+function SubmitButton({
+  label,
+  submitOnEnter = false,
+}: {
+  label: string;
+  submitOnEnter?: boolean;
+}) {
   const form = useFormContext();
+
+  const hideOnKeydown = useCallback(
+    async (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        await form.handleSubmit();
+      }
+    },
+    [form],
+  );
+
+  useEffect(() => {
+    if (submitOnEnter) {
+      document.addEventListener('keydown', hideOnKeydown);
+    }
+
+    return () => {
+      if (submitOnEnter) {
+        document.removeEventListener('keydown', hideOnKeydown);
+      }
+    };
+  }, [hideOnKeydown, submitOnEnter]);
+
   return (
     <form.Subscribe selector={(state) => state.isSubmitting}>
       {(isSubmitting) => (

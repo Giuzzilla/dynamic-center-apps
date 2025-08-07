@@ -423,7 +423,7 @@ export function CustomerSubscriptions({
               )}
             />
           </div>
-          <addForm.SubmitButton label={'Aggiungi Abbonamento'} />
+          <addForm.SubmitButton label={'Aggiungi Abbonamento'} submitOnEnter />
         </addForm.AppForm>
       </Modal>
       <Modal
@@ -654,7 +654,7 @@ export function CustomerSubscriptions({
               )}
             />
           </div>
-          <editForm.SubmitButton label={'Modifica Abbonamento'} />
+          <editForm.SubmitButton label={'Modifica Abbonamento'} submitOnEnter />
         </editForm.AppForm>
       </Modal>
     </>

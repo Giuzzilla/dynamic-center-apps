@@ -177,7 +177,7 @@ export function CreateCustomerForm({
           </form.AppField>
         ) : null}
       </div>
-      <form.SubmitButton label="Crea Cliente" />
+      <form.SubmitButton label="Crea Cliente" submitOnEnter />
     </form.AppForm>
   );
 }

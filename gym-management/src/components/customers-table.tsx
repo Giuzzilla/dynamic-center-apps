@@ -479,7 +479,6 @@ export const CustomersTable = ({
 
   const { onExcelPrint, onPdfPrint } = useExport({
     columns,
-    data: customers,
     dataFiltered: filteredCustomers,
     fileName: `export-clienti-${subscriptionTypeFilter?.title}`,
     pdfTheme: 'striped',
@@ -509,20 +508,14 @@ export const CustomersTable = ({
       <Dropdown
         menu={{
           items: [
-            { label: 'Excel (Filtrati)', key: 'xlsx' },
-            { label: 'PDF (Filtrati)', key: 'pdf' },
-            { label: 'Excel (Tutti)', key: 'xlsx_all' },
-            { label: 'PDF (Tutti)', key: 'pdf_all' },
+            { label: 'Excel', key: 'xlsx' },
+            { label: 'PDF', key: 'pdf' },
           ],
           onClick: ({ key }) => {
             if (key === 'xlsx') {
-              onExcelPrint(true);
+              onExcelPrint();
             } else if (key === 'pdf') {
-              onPdfPrint(true);
-            } else if (key === 'xlsx_all') {
-              onExcelPrint(false);
-            } else if (key === 'pdf_all') {
-              onPdfPrint(false);
+              onPdfPrint();
             }
           },
         }}
