@@ -1,0 +1,110 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT * FROM customers WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "first_name",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "last_name",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "nickname",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "birth_date",
+        "ordinal": 4,
+        "type_info": "Date"
+      },
+      {
+        "name": "email",
+        "ordinal": 5,
+        "type_info": "Text"
+      },
+      {
+        "name": "phone_number",
+        "ordinal": 6,
+        "type_info": "Text"
+      },
+      {
+        "name": "fiscal_code",
+        "ordinal": 7,
+        "type_info": "Text"
+      },
+      {
+        "name": "address",
+        "ordinal": 8,
+        "type_info": "Text"
+      },
+      {
+        "name": "postal_code",
+        "ordinal": 9,
+        "type_info": "Text"
+      },
+      {
+        "name": "city",
+        "ordinal": 10,
+        "type_info": "Text"
+      },
+      {
+        "name": "registered_on",
+        "ordinal": 11,
+        "type_info": "Date"
+      },
+      {
+        "name": "medical_certificate_valid_until",
+        "ordinal": 12,
+        "type_info": "Date"
+      },
+      {
+        "name": "created_at",
+        "ordinal": 13,
+        "type_info": "Datetime"
+      },
+      {
+        "name": "hidden",
+        "ordinal": 14,
+        "type_info": "Bool"
+      },
+      {
+        "name": "gym_program_number",
+        "ordinal": 15,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "001296e11583d1f19e9a31279edfaaf2816538d787b1b51dbc9596570f78f1a0"
+}

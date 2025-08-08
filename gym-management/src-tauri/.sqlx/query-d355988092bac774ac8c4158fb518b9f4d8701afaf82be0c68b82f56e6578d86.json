@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO customer_notes (customer_id, note, created_at) VALUES (?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "d355988092bac774ac8c4158fb518b9f4d8701afaf82be0c68b82f56e6578d86"
+}

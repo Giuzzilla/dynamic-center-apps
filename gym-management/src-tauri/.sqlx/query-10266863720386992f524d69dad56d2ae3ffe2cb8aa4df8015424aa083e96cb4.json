@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT s.*, st.title FROM subscriptions s INNER JOIN subscription_types st ON st.id = s.subscription_type_id WHERE s.id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "subscription_type_id",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "customer_id",
+        "ordinal": 2,
+        "type_info": "Integer"
+      },
+      {
+        "name": "start",
+        "ordinal": 3,
+        "type_info": "Date"
+      },
+      {
+        "name": "end",
+        "ordinal": 4,
+        "type_info": "Date"
+      },
+      {
+        "name": "price",
+        "ordinal": 5,
+        "type_info": "Float"
+      },
+      {
+        "name": "paid",
+        "ordinal": 6,
+        "type_info": "Float"
+      },
+      {
+        "name": "created_at",
+        "ordinal": 7,
+        "type_info": "Datetime"
+      },
+      {
+        "name": "days",
+        "ordinal": 8,
+        "type_info": "Text"
+      },
+      {
+        "name": "title",
+        "ordinal": 9,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "10266863720386992f524d69dad56d2ae3ffe2cb8aa4df8015424aa083e96cb4"
+}
