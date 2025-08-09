@@ -71,13 +71,13 @@ async fn customers(
             };
 
             let subscriptions = customer_with_subscriptions
-                .filter(|row| row.title.is_some())
+                .filter(|row| row.title.is_some() && row.end.is_some())
                 .map(|row| dto::SubscriptionDTO {
                     id: row.subscription_id as u32,
                     title: row.title.expect("Must have title").clone(),
                     subscription_type_id: row.subscription_type_id as u32,
                     start: row.start,
-                    end: row.end,
+                    end: row.end.expect("Must have end date"),
                     price: row.price,
                     paid: row.paid,
                     days: row.days,

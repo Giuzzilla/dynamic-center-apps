@@ -17,6 +17,24 @@ import type {
 } from '@/bindings';
 import useExport from '@/hooks/use-export';
 
+function getSubscription(
+  subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
+  subscriptionTypeFilter: SubscriptionTypeDTO | null,
+) {
+  if (!subscriptions || subscriptions.length <= 0 || !subscriptionTypeFilter)
+    return null;
+
+  const matches = subscriptions
+    .filter((sub) => sub.subscription_type_id === subscriptionTypeFilter.id)
+    .toSorted((subA, subB) => dayjs(subB.end).diff(subA.end));
+
+  if (matches.length >= 1) {
+    return matches[0];
+  }
+
+  return null;
+}
+
 export const CustomersTable = ({
   customers,
   subscriptionTypeFilter,
@@ -147,10 +165,8 @@ export const CustomersTable = ({
       render: (
         subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
       ) => {
-        const sub = subscriptions?.find(
-          (sub) => sub.subscription_type_id === subscriptionTypeFilter?.id,
-        );
-        if (!subscriptions || subscriptions.length === 0 || !sub) {
+        const sub = getSubscription(subscriptions, subscriptionTypeFilter);
+        if (!sub) {
           return <span>Nessun abbonamento</span>;
         }
 
@@ -261,13 +277,9 @@ export const CustomersTable = ({
         </div>
       ),
       onFilter: (_, record) => {
-        const { subscriptions: subscriptionsUnfiltered } = record;
+        const { subscriptions } = record;
 
-        const sub = subscriptionTypeFilter
-          ? subscriptionsUnfiltered.find(
-              (sub) => sub.subscription_type_id === subscriptionTypeFilter.id,
-            ) || null
-          : null;
+        const sub = getSubscription(subscriptions, subscriptionTypeFilter);
 
         if (!sub) return false;
 
@@ -307,11 +319,9 @@ export const CustomersTable = ({
       render: (
         subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
       ) => {
-        const sub = subscriptions?.find(
-          (sub) => sub.subscription_type_id === subscriptionTypeFilter?.id,
-        );
+        const sub = getSubscription(subscriptions, subscriptionTypeFilter);
 
-        if (!subscriptions || subscriptions.length === 0 || !sub) {
+        if (!sub) {
           return 'Nessun abbonamento';
         }
 

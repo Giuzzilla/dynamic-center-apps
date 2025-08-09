@@ -203,15 +203,17 @@ pub async fn import_dbf_file(
         .fetch_one(db)
         .await?;
 
-        sqlx::query!(
-            "INSERT INTO subscriptions (subscription_type_id, customer_id, end)
+        if let Some(expiration_date) = subscription_data.expiration_date {
+            sqlx::query!(
+                "INSERT INTO subscriptions (subscription_type_id, customer_id, end)
             VALUES (?, ?, ?)",
-            1, // Assuming a default subscription type ID of 1
-            customer_id.id,
-            subscription_data.expiration_date
-        )
-        .execute(db)
-        .await?;
+                1, // Assuming a default subscription type ID of 1
+                customer_id.id,
+                expiration_date
+            )
+            .execute(db)
+            .await?;
+        }
 
         for note_record in customer_notes.iter() {
             sqlx::query!(

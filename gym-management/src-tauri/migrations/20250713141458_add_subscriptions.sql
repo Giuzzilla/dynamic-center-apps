@@ -16,7 +16,7 @@ CREATE TABLE subscriptions (
     subscription_type_id INTEGER NOT NULL,
     customer_id INTEGER NOT NULL,
     start DATE DEFAULT NULL,
-    end DATE DEFAULT NULL,
+    end DATE NOT NULL,
     price REAL DEFAULT NULL,
     paid REAL DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

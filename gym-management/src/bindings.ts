@@ -171,7 +171,7 @@ export type CustomerNoteDTO = { id: number; customer_id: number; note: string; c
 export type CustomerWithSubscriptionsDTO = { customer: CustomerDTO; subscriptions: SubscriptionDTO[] }
 export type EditCustomerDTO = { id: number; first_name: string; last_name: string; fiscal_code: string | null; email: string | null; phone_number: string | null; nickname: string | null; registered_on: string | null; address: string | null; postal_code: string | null; city: string | null; birth_date: string | null; hidden: boolean }
 export type EditSubscriptionDTO = { id: number; start: string | null; end: string | null; price: number | null; paid: number | null; days: string | null }
-export type SubscriptionDTO = { id: number; title: string; subscription_type_id: number; start: string | null; end: string | null; price: number | null; paid: number | null; days: string | null }
+export type SubscriptionDTO = { id: number; title: string; subscription_type_id: number; start: string | null; end: string; price: number | null; paid: number | null; days: string | null }
 export type SubscriptionTypeDTO = { id: number; title: string; can_have_days: boolean }
 
 /** tauri-specta globals **/
