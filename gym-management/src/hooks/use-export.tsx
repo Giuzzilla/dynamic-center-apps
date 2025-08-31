@@ -1,5 +1,6 @@
 import { BaseDirectory, exists, mkdir, writeFile } from '@tauri-apps/plugin-fs';
 import type { TableColumnType } from 'antd';
+import { App as AntdApp } from 'antd';
 // @ts-ignore
 import xlsx from 'better-xlsx';
 import jsPDF from 'jspdf';
@@ -18,6 +19,8 @@ export const useExport = <RecordType extends object>({
   fileName: string;
   pdfTheme?: 'striped' | 'grid' | 'plain';
 }) => {
+  const { message } = AntdApp.useApp();
+
   const onExcelPrint = async () => {
     const file = new xlsx.File();
     const sheet = file.addSheet('Sheet1');
@@ -63,6 +66,7 @@ export const useExport = <RecordType extends object>({
           baseDir: BaseDirectory.AppData,
         },
       );
+      message.success('File Excel esportato con successo');
     });
   };
 
@@ -128,6 +132,8 @@ export const useExport = <RecordType extends object>({
         baseDir: BaseDirectory.AppData,
       },
     );
+
+    message.success('File PDF esportato con successo');
   };
 
   return {

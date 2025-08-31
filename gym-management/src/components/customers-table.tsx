@@ -16,6 +16,7 @@ import type {
   SubscriptionTypeDTO,
 } from '@/bindings';
 import useExport from '@/hooks/use-export';
+import { useStore } from '@/hooks/use-store';
 
 function getSubscription(
   subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
@@ -55,6 +56,8 @@ export const CustomersTable = ({
   const [subscriptionDaysFilter, setSubscriptionDaysFilter] = useState<
     ('1' | '2' | '3' | '4' | '5' | '6')[]
   >([]);
+
+  const { setCurrentCustomers } = useStore();
 
   const columns: TableColumnsType<CustomerWithSubscriptionsDTO> = [
     {
@@ -501,16 +504,16 @@ export const CustomersTable = ({
         dataSource={customers}
         rowKey="id"
         showHeader
-        pagination={{
-          defaultPageSize: 10,
-          pageSizeOptions: [10, 20, 50, 100, 1000],
-        }}
+        pagination={false}
+        virtual
+        scroll={{ y: 700 }}
         summary={(currentData) => {
           if (
             filteredCustomers.map(({ customer }) => customer.id).join(',') !==
             currentData.map(({ customer }) => customer.id).join(',')
           ) {
             setFilteredCustomers([...currentData]);
+            setCurrentCustomers([...currentData]);
           }
           return null;
         }}
@@ -529,6 +532,7 @@ export const CustomersTable = ({
             }
           },
         }}
+        className="mt-4"
       >
         <Button>
           Esporta
