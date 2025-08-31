@@ -4,6 +4,7 @@ import {
   Button,
   DatePicker,
   Dropdown,
+  Empty,
   Select,
   Table,
   type TableColumnsType,
@@ -507,6 +508,7 @@ export const CustomersTable = ({
         pagination={false}
         virtual
         scroll={{ y: 700 }}
+        locale={{ emptyText: <Empty description="Nessun cliente" /> }}
         summary={(currentData) => {
           if (
             filteredCustomers.map(({ customer }) => customer.id).join(',') !==

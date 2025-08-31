@@ -1,5 +1,5 @@
 import { DeleteOutlined } from '@ant-design/icons';
-import { Button, Card, List, Modal, Popover } from 'antd';
+import { Button, Card, Empty, List, Modal, Popover } from 'antd';
 import dayjs from 'dayjs';
 import { CalendarDaysIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -62,6 +62,7 @@ export function CustomerNotes({ customer }: { customer: CustomerDTO }) {
             pageSize: 5,
             hideOnSinglePage: true,
           }}
+          locale={{ emptyText: <Empty description="Nessuna nota" /> }}
           loading={isPending}
           renderItem={(item) => (
             <List.Item key={item.id}>

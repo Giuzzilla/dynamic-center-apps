@@ -1,5 +1,5 @@
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Modal, Table } from 'antd';
+import { Button, Checkbox, Empty, Modal, Table } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import type {
@@ -86,6 +86,7 @@ export function CustomerSubscriptions({
         <h2>Abbonamenti</h2>
         <Table
           pagination={false}
+          locale={{ emptyText: <Empty description="Nessun abbonamento" /> }}
           columns={[
             {
               title: 'Periodo',
