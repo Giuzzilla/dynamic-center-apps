@@ -55,14 +55,7 @@ export default function Clienti() {
     return allCustomers.filter(({ customer, subscriptions }) => {
       const { text, subscriptionType } = filter;
 
-      if (subscriptionType === null) {
-        return subscriptions.length === 0;
-      }
-
-      return (
-        subscriptions
-          .map((sub) => sub.subscription_type_id)
-          .includes(subscriptionType) &&
+      const otherConditions =
         (customer.first_name.toLowerCase().includes(text.toLowerCase()) ||
           customer.last_name.toLowerCase().includes(text.toLowerCase()) ||
           `${customer.first_name} ${customer.last_name}`
@@ -72,7 +65,16 @@ export default function Clienti() {
             .toLowerCase()
             .includes(text.toLowerCase()) ||
           customer.fiscal_code?.toLowerCase().includes(text.toLowerCase())) &&
-        (showHidden || !customer.hidden)
+        (showHidden || !customer.hidden);
+
+      if (subscriptionType === null) {
+        return subscriptions.length === 0 && otherConditions;
+      }
+
+      return (
+        subscriptions
+          .map((sub) => sub.subscription_type_id)
+          .includes(subscriptionType) && otherConditions
       );
     });
   }, [allCustomers, filter, showHidden]);
