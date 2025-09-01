@@ -178,8 +178,8 @@ pub async fn import_dbf_file(
             customer_data.street_number.clone().unwrap_or_default()
         );
 
-        sqlx::query!(
-            "INSERT INTO customers (first_name, last_name, birth_date, phone_number, fiscal_code, address, postal_code, city, registered_on, medical_certificate_valid_until, hidden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        let res = sqlx::query!(
+            "INSERT INTO customers (first_name, last_name, birth_date, phone_number, fiscal_code, address, postal_code, city, registered_on, medical_certificate_valid_until, hidden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
             first_name,
             last_name,
             customer_data.birth_date,
@@ -192,23 +192,22 @@ pub async fn import_dbf_file(
             customer_data.medical_certificate_valid_until,
             customer_data.hidden
         )
-        .execute(db)
-        .await?;
-
-        let customer_id = sqlx::query!(
-            "SELECT id FROM customers WHERE first_name = ? AND last_name = ?",
-            first_name,
-            last_name
-        )
         .fetch_one(db)
-        .await?;
+        .await;
+
+        if let Err(e) = res {
+            println!("Error inserting customer: {e}");
+            continue;
+        }
+
+        let customer_id = res.expect("Already checked error status").id;
 
         if let Some(expiration_date) = subscription_data.expiration_date {
             sqlx::query!(
                 "INSERT INTO subscriptions (subscription_type_id, customer_id, end)
             VALUES (?, ?, ?)",
                 1, // Assuming a default subscription type ID of 1
-                customer_id.id,
+                customer_id,
                 expiration_date
             )
             .execute(db)
@@ -218,7 +217,7 @@ pub async fn import_dbf_file(
         for note_record in customer_notes.iter() {
             sqlx::query!(
                 "INSERT INTO customer_notes (customer_id, note, created_at) VALUES (?, ?, ?)",
-                customer_id.id,
+                customer_id,
                 note_record.note,
                 note_record.created_at
             )

@@ -3,7 +3,7 @@ import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { Button, Input, Modal } from 'antd';
 import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
-import logo from '@/assets/logo.png';
+import logo from '@/assets/logo.jpg';
 import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
 

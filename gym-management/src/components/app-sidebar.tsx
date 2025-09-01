@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { Layout, Menu, Tag } from 'antd';
 import { ChartColumn, Settings2, UsersRound } from 'lucide-react';
 import { useState } from 'react';
-import logo from '@/assets/logo.png';
+import logo from '@/assets/logo.jpg';
 import { useStore } from '@/hooks/use-store';
 
 const { Sider } = Layout;

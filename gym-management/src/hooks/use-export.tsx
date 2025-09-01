@@ -6,7 +6,7 @@ import xlsx from 'better-xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import objectPath from 'object-path';
-import logo from '@/assets/logo.png';
+import logo from '@/assets/logo.jpg';
 
 export const useExport = <RecordType extends object>({
   columns,

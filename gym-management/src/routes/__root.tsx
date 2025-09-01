@@ -23,7 +23,7 @@ export const Route = createRootRoute({
 
     const hideOnKeydown = useCallback(
       (event: KeyboardEvent) => {
-        if (event.key === 'h' && event.ctrlKey) {
+        if (['k', 'K'].includes(event.key) && event.ctrlKey) {
           event.preventDefault();
           setShowHidden(!showHidden);
         }
