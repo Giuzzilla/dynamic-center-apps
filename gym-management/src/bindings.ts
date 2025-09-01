@@ -48,6 +48,14 @@ async editCustomerGymProgramNumber(customerId: number, gymProgramNumber: string 
     else return { status: "error", error: e  as any };
 }
 },
+async deleteCustomer(customerId: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_customer", { customerId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async createNote(customerId: number, note: string) : Promise<Result<CustomerNoteDTO, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("create_note", { customerId, note }) };

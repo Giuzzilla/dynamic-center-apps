@@ -477,6 +477,25 @@ async fn edit_note(
 
 #[tauri::command]
 #[specta::specta]
+async fn delete_customer(
+    state: tauri::State<'_, AppState>,
+    customer_id: u32,
+) -> Result<(), String> {
+    let db = &state.db;
+
+    sqlx::query!("DELETE FROM customers WHERE id = ?", customer_id)
+        .execute(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel eliminare il cliente: {e}");
+            "Fallito nel eliminare il cliente".to_string()
+        })?;
+
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 async fn delete_note(state: tauri::State<'_, AppState>, note_id: u32) -> Result<(), String> {
     let db = &state.db;
 
@@ -726,6 +745,7 @@ pub fn run() {
         edit_customer,
         edit_customer_medical_certificate,
         edit_customer_gym_program_number,
+        delete_customer,
         create_note,
         edit_note,
         delete_note,

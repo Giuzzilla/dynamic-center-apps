@@ -422,6 +422,37 @@ export const useEditCustomerGymProgramNumber = (customer_id: number) => {
   });
 };
 
+async function deleteCustomer(customer_id: number) {
+  const response = await commands.deleteCustomer(customer_id);
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useDeleteCustomer = (customer_id: number) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: () => deleteCustomer(customer_id),
+    onSuccess: () => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          if (oldCustomers === undefined) return undefined;
+
+          return oldCustomers.filter(
+            (data) => data.customer.id !== customer_id,
+          );
+        },
+      );
+      message.success('Utente eliminato con successo!');
+    },
+    onError: () => message.error("Errore durante l'eliminazione del cliente"),
+  });
+};
+
 const customerImageOptions = ({
   fiscal_code,
   first_name,

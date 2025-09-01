@@ -1,4 +1,9 @@
-import { EditOutlined, UploadOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  UploadOutlined,
+} from '@ant-design/icons';
+import { useRouter } from '@tanstack/react-router';
 import { open } from '@tauri-apps/plugin-dialog';
 import {
   Button,
@@ -14,6 +19,7 @@ import { useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
 import {
   useCustomerImage,
+  useDeleteCustomer,
   useEditCustomerGymProgramNumber,
   useEditCustomerImage,
   useEditCustomerMedicalCertificate,
@@ -29,6 +35,10 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
     useEditCustomerMedicalCertificate(customer.id);
   const { mutateAsync: editCustomerGymProgramNumber } =
     useEditCustomerGymProgramNumber(customer.id);
+  const { mutateAsync: deleteCustomer } = useDeleteCustomer(customer.id);
+
+  const router = useRouter();
+
   const [editingData, setEditingData] = useState<boolean>(false);
   const [addingMedicalCertificate, setAddingMedicalCertificate] =
     useState<boolean>(false);
@@ -86,6 +96,25 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
           <h1>{`${customer.first_name} ${customer.last_name}`}</h1>{' '}
           <Button size="small" onClick={() => setEditingData(true)}>
             <EditOutlined />
+          </Button>
+          <Button
+            size="small"
+            onClick={() =>
+              confirm({
+                title:
+                  'Sei sicuro di voler eliminare questo cliente DEFINITIVAMENTE?',
+                onOk: async () => {
+                  await deleteCustomer();
+                  await router.navigate({
+                    to: '/clienti',
+                  });
+                },
+              })
+            }
+            danger
+            type="dashed"
+          >
+            <DeleteOutlined />
           </Button>
         </div>
         {customer.nickname && <em>({customer.nickname})</em>}
