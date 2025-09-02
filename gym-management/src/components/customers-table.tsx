@@ -62,24 +62,24 @@ export const CustomersTable = ({
 
   const columns: TableColumnsType<CustomerWithSubscriptionsDTO> = [
     {
-      title: 'Nome',
-      dataIndex: ['customer', 'first_name'],
-      key: 'first_name',
-      sorter: (a, b) => {
-        const first = a.customer.first_name.toLowerCase();
-        const second = b.customer.first_name.toLowerCase();
-        if (first < second) return -1;
-        if (first > second) return 1;
-        return 0;
-      },
-    },
-    {
       title: 'Cognome',
       dataIndex: ['customer', 'last_name'],
       key: 'last_name',
       sorter: (a, b) => {
         const first = a.customer.last_name.toLowerCase();
         const second = b.customer.last_name.toLowerCase();
+        if (first < second) return -1;
+        if (first > second) return 1;
+        return 0;
+      },
+    },
+    {
+      title: 'Nome',
+      dataIndex: ['customer', 'first_name'],
+      key: 'first_name',
+      sorter: (a, b) => {
+        const first = a.customer.first_name.toLowerCase();
+        const second = b.customer.first_name.toLowerCase();
         if (first < second) return -1;
         if (first > second) return 1;
         return 0;
