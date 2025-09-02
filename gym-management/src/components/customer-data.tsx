@@ -216,7 +216,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                         dayjs(),
                         'day',
                       )
-                        ? 'bg-red-600 text-white hover:bg-red-400'
+                        ? 'text-red-500 border-red-500 hover:border-red-300'
                         : ''
                     }
                   />
