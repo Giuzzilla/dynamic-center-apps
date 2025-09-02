@@ -121,10 +121,21 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
               confirm({
                 title:
                   'Sei sicuro di voler eliminare questo cliente DEFINITIVAMENTE?',
-                onOk: async () => {
-                  await deleteCustomer();
-                  await router.navigate({
-                    to: '/clienti',
+                onOk: () => {
+                  confirm({
+                    title: 'Davvero???',
+                    onOk: () => {
+                      confirm({
+                        title:
+                          'Ultima chance! STAI CANCELLANDO UN UTENTE PER SEMPRE',
+                        onOk: async () => {
+                          await deleteCustomer();
+                          await router.navigate({
+                            to: '/clienti',
+                          });
+                        },
+                      });
+                    },
                   });
                 },
               })
