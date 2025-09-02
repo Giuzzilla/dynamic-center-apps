@@ -10,6 +10,7 @@ import {
   exists,
   mkdir,
   readFile,
+  remove,
 } from '@tauri-apps/plugin-fs';
 import { App as AntdApp } from 'antd';
 import {
@@ -506,6 +507,35 @@ export const useEditCustomerImage = (customer: CustomerDTO) => {
       await queryClient.invalidateQueries(customerImageOptions(customer));
 
       await message.success('Immagine caricata con successo!');
+    },
+  });
+};
+
+export const useRemoveCustomerImage = (customer: CustomerDTO) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: async () => {
+      const filename = customer.fiscal_code
+        ? customer.fiscal_code
+        : `${customer.first_name}_${customer.last_name}`;
+
+      if (
+        !(await exists(`dati/foto_iscritti/${filename}`, {
+          baseDir: BaseDirectory.AppData,
+        }))
+      ) {
+        return;
+      }
+
+      await remove(`dati/foto_iscritti/${filename}`, {
+        baseDir: BaseDirectory.AppData,
+      });
+
+      queryClient.removeQueries(customerImageOptions(customer));
+
+      await message.success('Immagine rimossa con successo!');
     },
   });
 };
