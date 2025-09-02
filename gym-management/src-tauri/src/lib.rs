@@ -77,7 +77,7 @@ async fn customers(
                     title: row.title.expect("Must have title").clone(),
                     subscription_type_id: row.subscription_type_id as u32,
                     start: row.start,
-                    end: row.end.expect("Must have end date"),
+                    end: row.end,
                     price: row.price,
                     paid: row.paid,
                     days: row.days,

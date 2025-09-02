@@ -92,8 +92,14 @@ export function CustomerSubscriptions({
               title: 'Periodo',
               render: (_, record) => {
                 const text = (() => {
+                  if (!record.end && !record.start) {
+                    return 'Nessuna scadenza';
+                  }
                   if (!record.start) {
                     return `Scadenza: ${dayjs(record.end).format('DD/MM/YYYY')}`;
+                  }
+                  if (!record.end) {
+                    return `Inizio: ${dayjs(record.start).format('DD/MM/YYYY')}`;
                   }
                   return `${dayjs(record.start).format('DD/MM/YYYY')} - ${dayjs(record.end).format('DD/MM/YYYY')}`;
                 })();
@@ -243,19 +249,17 @@ export function CustomerSubscriptions({
                 <field.DatePickerField
                   label="Data di Inizio Abbonamento"
                   placeholder="Inserisci la Data di Inizio dell'Abbonamento"
+                  allowClear
                 />
               )}
             />
             <addForm.AppField
               name="end"
-              validators={{
-                onSubmit: ({ value }) =>
-                  !value ? 'La data di fine è richiesta' : undefined,
-              }}
               children={(field) => (
                 <field.DatePickerField
                   label="Data di Fine Abbonamento"
                   placeholder="Inserisci la Data di Fine dell'Abbonamento"
+                  allowClear
                 />
               )}
             />
@@ -472,21 +476,17 @@ export function CustomerSubscriptions({
                 <field.DatePickerField
                   label="Data di Inizio Abbonamento"
                   placeholder="Inserisci la Data di Inizio dell'Abbonamento"
+                  allowClear
                 />
               )}
             </editForm.AppField>
 
-            <editForm.AppField
-              name="end"
-              validators={{
-                onSubmit: ({ value }) =>
-                  !value ? 'La data di fine è richiesta' : undefined,
-              }}
-            >
+            <editForm.AppField name="end">
               {(field) => (
                 <field.DatePickerField
                   label="Data di Fine Abbonamento"
                   placeholder="Inserisci la Data di Fine dell'Abbonamento"
+                  allowClear
                 />
               )}
             </editForm.AppField>

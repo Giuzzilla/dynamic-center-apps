@@ -9,7 +9,7 @@ pub struct SubscriptionDTO {
     pub title: String,
     pub subscription_type_id: u32,
     pub start: Option<NaiveDate>,
-    pub end: NaiveDate,
+    pub end: Option<NaiveDate>,
     pub price: Option<f64>,
     pub paid: Option<f64>,
     pub days: Option<String>,
