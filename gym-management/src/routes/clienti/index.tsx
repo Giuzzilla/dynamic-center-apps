@@ -16,9 +16,9 @@ import {
 
 export const Route = createFileRoute('/clienti/')({
   component: Clienti,
-  loader: () => {
-    queryClient.ensureQueryData(subscriptionTypesQueryOptions);
-    queryClient.ensureQueryData(customersQueryOptions);
+  loader: async () => {
+    await queryClient.ensureQueryData(subscriptionTypesQueryOptions);
+    await queryClient.ensureQueryData(customersQueryOptions);
   },
   validateSearch: (search?: Record<string, unknown>) => {
     const searchText = search?.searchText as string;

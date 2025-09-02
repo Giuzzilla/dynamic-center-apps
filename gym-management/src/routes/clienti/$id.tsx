@@ -16,11 +16,11 @@ import {
 
 export const Route = createFileRoute('/clienti/$id')({
   component: RouteComponent,
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const customerId = params.id;
 
-    queryClient.ensureQueryData(customersQueryOptions);
-    queryClient.ensureQueryData(notesQueryOptions(Number(customerId)));
+    await queryClient.ensureQueryData(customersQueryOptions);
+    await queryClient.ensureQueryData(notesQueryOptions(Number(customerId)));
   },
 });
 
