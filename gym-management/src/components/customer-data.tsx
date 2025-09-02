@@ -182,6 +182,14 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                           value.format('YYYY-MM-DD'),
                       });
                     }}
+                    className={
+                      dayjs(customer.medical_certificate_valid_until).isBefore(
+                        dayjs(),
+                        'day',
+                      )
+                        ? 'bg-red-600 text-white hover:bg-red-400'
+                        : ''
+                    }
                   />
                 ) : (
                   'Nessun certificato'
