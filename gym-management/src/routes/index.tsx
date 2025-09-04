@@ -44,6 +44,12 @@ function Index() {
             size="large"
             className="w-72"
             onChange={(e) => setSearchText(e.target.value)}
+            onPressEnter={() =>
+              router.navigate({
+                to: '/clienti',
+                search: { searchText },
+              })
+            }
           />
           <Button
             onClick={() =>
