@@ -12,8 +12,6 @@ export function EditCustomerForm({
 }) {
   const { mutateAsync } = useEditCustomer();
 
-  const { showHidden } = useStore();
-
   const form = useAppForm({
     defaultValues: customer as EditCustomerDTO,
     onSubmit: async ({ value }) => {
@@ -169,11 +167,6 @@ export function EditCustomerForm({
             </form.AppField>
           </div>
         </div>
-        {showHidden ? (
-          <form.AppField name="hidden">
-            {(field) => <field.SwitchField label="N?" />}
-          </form.AppField>
-        ) : null}
       </div>
       <form.SubmitButton label="Modifica Cliente" submitOnEnter />
     </form.AppForm>

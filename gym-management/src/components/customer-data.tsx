@@ -12,6 +12,7 @@ import {
   Image,
   Input,
   Modal,
+  Select,
   Switch,
 } from 'antd';
 import dayjs from 'dayjs';
@@ -26,6 +27,11 @@ import {
   useEditCustomerRulesAndPrivacy as useEditCustomerRulesAndPrivacyAccepted,
   useRemoveCustomerImage,
 } from '@/queries/customers';
+import {
+  useAssignGadget,
+  useCustomerGadgets,
+  useGadgetTypes,
+} from '@/queries/gadgets';
 import { EditCustomerForm } from './edit-customer-form';
 
 const { confirm } = Modal;
@@ -52,6 +58,10 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
   const [typedGymProgramNumber, setTypedGymProgramNumber] = useState<string>(
     customer.gym_program_number || '',
   );
+
+  const { data: gadgets } = useCustomerGadgets(customer.id);
+  const { data: gadgetTypes } = useGadgetTypes();
+  const { mutateAsync: assignGadget } = useAssignGadget(customer.id);
 
   return (
     <>
@@ -285,6 +295,38 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
             </div>
           </div>
         </div>
+        {gadgetTypes && gadgets ? (
+          <div>
+            <h2>Gadget</h2>
+            <Select
+              mode="multiple"
+              className="min-w-32"
+              options={gadgetTypes.map((gadget) => ({
+                label: gadget.name,
+                value: gadget.id,
+              }))}
+              value={gadgets.map((g) => g.id)}
+              onChange={async (values) => {
+                const selectedGadgets = gadgetTypes.filter((g) =>
+                  values.includes(g.id),
+                );
+                const currentGadgets = gadgets.map((g) => g.id);
+                const toAdd = selectedGadgets.filter(
+                  (g) => !currentGadgets.includes(g.id),
+                );
+                const toRemove = gadgets.filter((g) => !values.includes(g.id));
+
+                for (const gadget of toAdd) {
+                  await assignGadget({ gadget, assign: true });
+                }
+
+                for (const gadget of toRemove) {
+                  await assignGadget({ gadget, assign: false });
+                }
+              }}
+            />
+          </div>
+        ) : null}
       </div>
       <Modal
         title="Scadenza Certificato Medico"

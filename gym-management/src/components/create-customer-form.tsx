@@ -1,7 +1,6 @@
 import dayjs from 'dayjs';
 import type { CreateCustomerDTO, CustomerDTO } from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
-import { useStore } from '@/hooks/use-store';
 import { useCreateCustomer } from '@/queries/customers';
 
 export function CreateCustomerForm({
@@ -10,8 +9,6 @@ export function CreateCustomerForm({
   onComplete: ({ customer }: { customer: CustomerDTO }) => void;
 }) {
   const { mutateAsync } = useCreateCustomer();
-
-  const { showHidden } = useStore();
 
   const form = useAppForm({
     defaultValues: {
@@ -171,11 +168,6 @@ export function CreateCustomerForm({
             </form.AppField>
           </div>
         </div>
-        {showHidden ? (
-          <form.AppField name="hidden">
-            {(field) => <field.SwitchField label="N?" />}
-          </form.AppField>
-        ) : null}
       </div>
       <form.SubmitButton label="Crea Cliente" submitOnEnter />
     </form.AppForm>

@@ -802,6 +802,185 @@ async fn delete_subscription_type(
 
 #[tauri::command]
 #[specta::specta]
+async fn gadget_types(
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<dto::GadgetTypeDTO>, String> {
+    let db = &state.db;
+
+    let types = sqlx::query!("SELECT * FROM gadget_types ORDER BY id",)
+        .fetch_all(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel recuperare i tipi di gadget: {e}");
+            "Fallito nel recuperare i tipi di gadget".to_string()
+        })?
+        .into_iter()
+        .map(|gadget_type| dto::GadgetTypeDTO {
+            id: gadget_type.id as u32,
+            name: gadget_type.name,
+        })
+        .collect();
+
+    Ok(types)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn customer_gadgets(
+    state: tauri::State<'_, AppState>,
+    customer_id: u32,
+) -> Result<Vec<dto::GadgetTypeDTO>, String> {
+    let db = &state.db;
+
+    let gadgets = sqlx::query!("SELECT gadget_types.id, gadget_types.name FROM gadget_types INNER JOIN gadget_customer_association ON gadget_types.id = gadget_customer_association.gadget_type_id WHERE gadget_customer_association.customer_id = ? ORDER BY gadget_types.id", customer_id)
+        .fetch_all(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel recuperare i gadget: {e}");
+            "Fallito nel recuperare i gadget".to_string()
+        })?
+        .into_iter()
+        .map(|gadget| dto::GadgetTypeDTO {
+            id: gadget.id.expect("Missing gadget ID") as u32,
+            name: gadget.name,
+        })
+        .collect();
+
+    Ok(gadgets)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn create_gadget_type(
+    state: tauri::State<'_, AppState>,
+    name: String,
+) -> Result<dto::GadgetTypeDTO, String> {
+    let db = &state.db;
+
+    let gadget_type = sqlx::query!(
+        "INSERT INTO gadget_types (name) VALUES (?) RETURNING id, name",
+        name
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel creare il tipo di gadget: {e}");
+        "Fallito nel creare il tipo di gadget".to_string()
+    })
+    .map(|gadget_type| dto::GadgetTypeDTO {
+        id: gadget_type.id as u32,
+        name: gadget_type.name,
+    })?;
+
+    Ok(gadget_type)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn edit_gadget_type(
+    state: tauri::State<'_, AppState>,
+    gadget_type_id: u32,
+    name: String,
+) -> Result<dto::GadgetTypeDTO, String> {
+    let db = &state.db;
+
+    let gadget_type = sqlx::query!(
+        "UPDATE gadget_types SET name = ? WHERE id = ? RETURNING id, name",
+        name,
+        gadget_type_id
+    )
+    .fetch_one(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel modificare il tipo di gadget: {e}");
+        "Fallito nel modificare il tipo di gadget".to_string()
+    })
+    .map(|gadget_type| dto::GadgetTypeDTO {
+        id: gadget_type.id as u32,
+        name: gadget_type.name,
+    })?;
+
+    Ok(gadget_type)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn delete_gadget_type(
+    state: tauri::State<'_, AppState>,
+    gadget_type_id: u32,
+) -> Result<(), String> {
+    let db = &state.db;
+
+    if gadget_type_id == 2 {
+        return Err("Non puoi eliminare questo tipo di gadget".to_string());
+    }
+
+    sqlx::query!("DELETE FROM gadget_types WHERE id = ?", gadget_type_id)
+        .execute(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel eliminare il tipo di gadget: {e}");
+            "Fallito nel eliminare il tipo di gadget".to_string()
+        })?;
+
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn assign_gadget_type(
+    state: tauri::State<'_, AppState>,
+    customer_id: u32,
+    gadget_type_id: u32,
+    assign: bool,
+) -> Result<(), String> {
+    let db = &state.db;
+
+    if !assign {
+        sqlx::query!(
+            "DELETE FROM gadget_customer_association WHERE customer_id = ? AND gadget_type_id = ?",
+            customer_id,
+            gadget_type_id
+        )
+        .execute(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel rimuovere il tipo di gadget: {e}");
+            "Fallito nel rimuovere il tipo di gadget".to_string()
+        })?;
+    } else {
+        sqlx::query!(
+            "INSERT INTO gadget_customer_association (customer_id, gadget_type_id) VALUES (?, ?)",
+            customer_id,
+            gadget_type_id
+        )
+        .execute(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel assegnare il tipo di gadget: {e}");
+            "Fallito nel assegnare il tipo di gadget".to_string()
+        })?;
+    }
+
+    if gadget_type_id == 2 {
+        sqlx::query!(
+            "UPDATE customers SET hidden = ? WHERE id = ?",
+            assign,
+            customer_id
+        )
+        .execute(db)
+        .await
+        .map_err(|e| {
+            eprintln!("Fallito nel modificare il tipo di gadget: {e}");
+            "Fallito nel modificare il tipo di gadget".to_string()
+        })?;
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 async fn import_dbf(app: AppHandle, state: tauri::State<'_, AppState>) -> Result<(), String> {
     let mut path = app.path().app_data_dir().expect("failed to get data_dir");
     path.push("PAL.DBF");
@@ -837,7 +1016,13 @@ pub fn run() {
         delete_subscription_type,
         delete_all_customers,
         import_dbf,
-        customer_notes
+        customer_notes,
+        customer_gadgets,
+        gadget_types,
+        create_gadget_type,
+        edit_gadget_type,
+        delete_gadget_type,
+        assign_gadget_type
     ]);
 
     #[cfg(debug_assertions)]

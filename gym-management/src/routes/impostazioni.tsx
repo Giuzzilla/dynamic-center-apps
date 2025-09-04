@@ -9,12 +9,22 @@ import { useAppForm } from '@/hooks/app-form';
 import { queryClient } from '@/main';
 import { customersQueryOptions } from '@/queries/customers';
 import {
+  useCreateGadgetType,
+  useDeleteGadgetType,
+  useEditGadgetType,
+  useGadgetTypes,
+} from '@/queries/gadgets';
+import {
   useCreateSubscriptionType,
   useDeleteSubscriptionType,
   useEditSubscriptionType,
   useSubscriptionTypes,
 } from '@/queries/subscription_types';
-import { commands, type SubscriptionTypeDTO } from '../bindings';
+import {
+  commands,
+  type GadgetTypeDTO,
+  type SubscriptionTypeDTO,
+} from '../bindings';
 
 const { confirm } = Modal;
 
@@ -51,6 +61,33 @@ function Clienti() {
       await editSubscriptionType(value);
       editSubTypeForm.reset();
       setEditingSubType(null);
+    },
+  });
+
+  const { data: gadgetTypes } = useGadgetTypes();
+  const { mutateAsync: createGadgetType } = useCreateGadgetType();
+  const { mutateAsync: editGadgetType } = useEditGadgetType();
+  const { mutateAsync: deleteGadgetType } = useDeleteGadgetType();
+
+  const [addingGadgetType, setAddingGadgetType] = useState(false);
+  const [editingGadgetType, setEditingGadgetType] =
+    useState<GadgetTypeDTO | null>(null);
+
+  const createGadgetTypeForm = useAppForm({
+    defaultValues: {} as Omit<GadgetTypeDTO, 'id'>,
+    onSubmit: async ({ value }) => {
+      await createGadgetType(value);
+      createGadgetTypeForm.reset();
+      setAddingGadgetType(false);
+    },
+  });
+
+  const editGadgetTypeForm = useAppForm({
+    defaultValues: editingGadgetType as GadgetTypeDTO,
+    onSubmit: async ({ value }) => {
+      await editGadgetType(value);
+      editGadgetTypeForm.reset();
+      setEditingGadgetType(null);
     },
   });
 
@@ -157,6 +194,41 @@ function Clienti() {
             </li>
           ))}
         </ul>
+        <h2>Gestione tipi di gadget</h2>
+        <div>
+          <Button type="primary" onClick={() => setAddingGadgetType(true)}>
+            Crea nuovo tipo
+          </Button>
+        </div>
+        <ul className="flex flex-col gap-4">
+          {gadgetTypes?.map((type) => (
+            <li key={type.id} className="flex items-center gap-2">
+              <DotIcon size="40px" />
+              <span>{type.name}</span>
+              <Button size="small" onClick={() => setEditingGadgetType(type)}>
+                <EditOutlined />
+                Modifica
+              </Button>
+              <Button
+                size="small"
+                danger
+                onClick={() =>
+                  confirm({
+                    title:
+                      'Sei VERAMENTE sicuro di voler eliminare questo tipo di gadget?',
+                    content:
+                      'Questa azione eliminerà tutti i gadget di questo tipo.',
+                    okType: 'danger',
+                    onOk: () => deleteGadgetType(type.id),
+                  })
+                }
+              >
+                <DeleteOutlined />
+                Elimina
+              </Button>
+            </li>
+          ))}
+        </ul>
       </div>
       <Modal
         title="Aggiunta nuovo tipo di abbonamento"
@@ -209,6 +281,48 @@ function Clienti() {
             <editSubTypeForm.SubmitButton label={'Modifica'} />
           </div>
         </editSubTypeForm.AppForm>
+      </Modal>
+      <Modal
+        title="Aggiunta nuovo tipo di gadget"
+        open={addingGadgetType}
+        footer={false}
+        onCancel={() => setAddingGadgetType(false)}
+      >
+        <createGadgetTypeForm.AppForm>
+          <div className="flex flex-col gap-4">
+            <createGadgetTypeForm.AppField
+              name="name"
+              validators={{
+                onSubmit: ({ value }) =>
+                  !value ? 'Il nome è richiesto' : undefined,
+              }}
+            >
+              {(field) => <field.TextField placeholder="Nome del gadget" />}
+            </createGadgetTypeForm.AppField>
+            <createGadgetTypeForm.SubmitButton label={'Crea'} submitOnEnter />
+          </div>
+        </createGadgetTypeForm.AppForm>
+      </Modal>
+      <Modal
+        title="Modifica tipo di gadget"
+        open={editingGadgetType !== null}
+        footer={false}
+        onCancel={() => setEditingGadgetType(null)}
+      >
+        <editGadgetTypeForm.AppForm>
+          <div className="flex flex-col gap-4">
+            <editGadgetTypeForm.AppField
+              name="name"
+              validators={{
+                onSubmit: ({ value }) =>
+                  !value ? 'Il nome è richiesto' : undefined,
+              }}
+            >
+              {(field) => <field.TextField placeholder="Nome del gadget" />}
+            </editGadgetTypeForm.AppField>
+            <editGadgetTypeForm.SubmitButton label={'Modifica'} submitOnEnter />
+          </div>
+        </editGadgetTypeForm.AppForm>
       </Modal>
     </>
   );

@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use sqlx::FromRow;
 
+use super::gadgets::GadgetTypeDTO;
 use super::subscriptions::SubscriptionDTO;
 
 #[derive(Serialize, Deserialize, Type, FromRow)]

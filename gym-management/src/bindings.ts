@@ -167,6 +167,54 @@ async customerNotes(customerId: number) : Promise<Result<CustomerNoteDTO[], stri
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async customerGadgets(customerId: number) : Promise<Result<GadgetTypeDTO[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("customer_gadgets", { customerId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async gadgetTypes() : Promise<Result<GadgetTypeDTO[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("gadget_types") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async createGadgetType(name: string) : Promise<Result<GadgetTypeDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("create_gadget_type", { name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async editGadgetType(gadgetTypeId: number, name: string) : Promise<Result<GadgetTypeDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("edit_gadget_type", { gadgetTypeId, name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteGadgetType(gadgetTypeId: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_gadget_type", { gadgetTypeId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async assignGadgetType(customerId: number, gadgetTypeId: number, assign: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("assign_gadget_type", { customerId, gadgetTypeId, assign }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -187,6 +235,7 @@ export type CustomerNoteDTO = { id: number; customer_id: number; note: string; c
 export type CustomerWithSubscriptionsDTO = { customer: CustomerDTO; subscriptions: SubscriptionDTO[] }
 export type EditCustomerDTO = { id: number; first_name: string; last_name: string; fiscal_code: string | null; email: string | null; phone_number: string | null; nickname: string | null; registered_on: string | null; address: string | null; postal_code: string | null; city: string | null; birth_date: string | null; hidden: boolean }
 export type EditSubscriptionDTO = { id: number; start: string | null; end: string | null; price: number | null; paid: number | null; days: string | null; offer_name: string | null }
+export type GadgetTypeDTO = { id: number; name: string }
 export type SubscriptionDTO = { id: number; title: string; subscription_type_id: number; start: string | null; end: string | null; price: number | null; paid: number | null; days: string | null; offer_name: string | null }
 export type SubscriptionTypeDTO = { id: number; title: string; can_have_days: boolean }
 
