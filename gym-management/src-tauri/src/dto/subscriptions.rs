@@ -13,6 +13,7 @@ pub struct SubscriptionDTO {
     pub price: Option<f64>,
     pub paid: Option<f64>,
     pub days: Option<String>,
+    pub offer_name: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -24,6 +25,7 @@ pub struct CreateSubscriptionDTO {
     pub price: Option<f64>,
     pub paid: Option<f64>,
     pub days: Option<String>,
+    pub offer_name: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -34,6 +36,7 @@ pub struct EditSubscriptionDTO {
     pub price: Option<f64>,
     pub paid: Option<f64>,
     pub days: Option<String>,
+    pub offer_name: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Type)]

@@ -24,33 +24,38 @@
         "type_info": "Date"
       },
       {
-        "name": "end",
-        "ordinal": 4,
-        "type_info": "Date"
-      },
-      {
         "name": "price",
-        "ordinal": 5,
+        "ordinal": 4,
         "type_info": "Float"
       },
       {
         "name": "paid",
-        "ordinal": 6,
+        "ordinal": 5,
         "type_info": "Float"
       },
       {
         "name": "created_at",
-        "ordinal": 7,
+        "ordinal": 6,
         "type_info": "Datetime"
       },
       {
         "name": "days",
+        "ordinal": 7,
+        "type_info": "Text"
+      },
+      {
+        "name": "end",
         "ordinal": 8,
+        "type_info": "Date"
+      },
+      {
+        "name": "offer_name",
+        "ordinal": 9,
         "type_info": "Text"
       },
       {
         "name": "title",
-        "ordinal": 9,
+        "ordinal": 10,
         "type_info": "Text"
       }
     ],
@@ -62,10 +67,11 @@
       false,
       false,
       true,
-      false,
       true,
       true,
       false,
+      true,
+      true,
       true,
       false
     ]

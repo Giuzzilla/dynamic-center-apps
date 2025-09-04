@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id FROM customers WHERE first_name = ? AND last_name = ?",
+  "query": "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ?, days = ?, offer_name = ? WHERE id = ? RETURNING id",
   "describe": {
     "columns": [
       {
@@ -10,11 +10,11 @@
       }
     ],
     "parameters": {
-      "Right": 2
+      "Right": 7
     },
     "nullable": [
       false
     ]
   },
-  "hash": "79912008c335c2edd1a9488475586fad56ee385bb7e8763db57b1be8a25b26b8"
+  "hash": "a2523727cd2cef0c17152b3ba4ecf6e1432a0e215209b0dd8c1221bc10c8e241"
 }

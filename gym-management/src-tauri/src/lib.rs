@@ -81,6 +81,7 @@ async fn customers(
                     price: row.price,
                     paid: row.paid,
                     days: row.days,
+                    offer_name: row.offer_name,
                 })
                 .collect();
 
@@ -519,7 +520,7 @@ async fn create_subscription(
     let db = &state.db;
 
     let subscription_id = sqlx::query_scalar!(
-        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days, offer_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
         create_subscription_dto.customer_id,
         create_subscription_dto.subscription_type_id,
         create_subscription_dto.start,
@@ -527,6 +528,7 @@ async fn create_subscription(
         create_subscription_dto.price,
         create_subscription_dto.paid,
         create_subscription_dto.days,
+        create_subscription_dto.offer_name,
     )
     .fetch_one(db)
     .await
@@ -550,6 +552,7 @@ async fn create_subscription(
         price: record.price,
         paid: record.paid,
         days: record.days,
+        offer_name: record.offer_name,
     })?;
 
     Ok(subscription_return)
@@ -564,12 +567,13 @@ async fn edit_subscription(
     let db = &state.db;
 
     let subscription_id = sqlx::query_scalar!(
-        "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ?, days = ? WHERE id = ? RETURNING id",
+        "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ?, days = ?, offer_name = ? WHERE id = ? RETURNING id",
         edit_subscription_dto.start,
         edit_subscription_dto.end,
         edit_subscription_dto.price,
         edit_subscription_dto.paid,
         edit_subscription_dto.days,
+        edit_subscription_dto.offer_name,
         edit_subscription_dto.id,
     )
     .fetch_one(db)
@@ -594,6 +598,7 @@ async fn edit_subscription(
         price: record.price,
         paid: record.paid,
         days: record.days,
+        offer_name: record.offer_name,
     })?;
 
     Ok(subscription_return)

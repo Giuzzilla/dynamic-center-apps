@@ -1,0 +1,20 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO customers (first_name, last_name, birth_date, phone_number, fiscal_code, address, postal_code, city, registered_on, medical_certificate_valid_until, hidden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 11
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "049158fc32ba6841cf9300c24f9e65e7b221b07e95d587994437261c92dc33bb"
+}

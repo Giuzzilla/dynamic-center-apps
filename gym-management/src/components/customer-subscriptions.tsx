@@ -1,5 +1,5 @@
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Empty, Modal, Table } from 'antd';
+import { CloseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { Button, Checkbox, Empty, Modal, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import type {
@@ -56,6 +56,7 @@ export function CustomerSubscriptions({
       paid: null,
       customer_id: customer.id,
       subscription_type_id: subscriptionTypes?.[0]?.id || 1,
+      offer_name: null,
     } as CreateSubscriptionDTO,
     onSubmit: async ({ value }) => {
       await createSubscription(value);
@@ -72,6 +73,7 @@ export function CustomerSubscriptions({
       price: editingSubscriptionData?.price,
       paid: editingSubscriptionData?.paid,
       days: editingSubscriptionData?.days,
+      offer_name: editingSubscriptionData?.offer_name,
     } as EditSubscriptionDTO,
     onSubmit: async ({ value }) => {
       await editSubscription(value);
@@ -103,7 +105,19 @@ export function CustomerSubscriptions({
                   }
                   return `${dayjs(record.start).format('DD/MM/YYYY')} - ${dayjs(record.end).format('DD/MM/YYYY')}`;
                 })();
-                return <span className="text-gray-500">{text}</span>;
+                return (
+                  <div className="flex flex-col gap-2">
+                    <span className="text-gray-500">{text}</span>
+                    {record.offer_name && (
+                      <div>
+                        <Tag color="green">
+                          Offerta{' '}
+                          {record.offer_name === 'OG' ? 'Giugno' : 'Luglio'}
+                        </Tag>
+                      </div>
+                    )}
+                  </div>
+                );
               },
               key: 'period',
             },
@@ -264,136 +278,162 @@ export function CustomerSubscriptions({
               )}
             />
             <addForm.Subscribe selector={(state) => state.values.start}>
-              {(start) => (
-                <div className="flex gap-2 items-center col-span-full">
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      addForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(1, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    1M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      addForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(2, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    2M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      addForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(3, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    3M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      addForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(4, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    4M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      addForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(5, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    5M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      addForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(6, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    6M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      addForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(13, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    12M+1
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      // up until end of june
-                      const current = dayjs(start);
+              {(start) =>
+                start && (
+                  <div className="flex gap-2 items-center col-span-full">
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        addForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(1, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      1M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        addForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(2, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      2M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        addForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(3, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      3M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        addForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(4, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      4M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        addForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(5, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      5M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        addForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(6, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      6M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        addForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(13, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      12M+1
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        // up until end of june
+                        const current = dayjs(start);
 
-                      const nextJune = current
-                        .month(5) // June is month 5 (0-indexed)
-                        .year(current.year() + (current.month() >= 5 ? 1 : 0))
-                        .endOf('month');
+                        const nextJune = current
+                          .month(5) // June is month 5 (0-indexed)
+                          .year(current.year() + (current.month() >= 5 ? 1 : 0))
+                          .endOf('month');
 
-                      addForm.setFieldValue(
-                        'end',
-                        nextJune.format('YYYY-MM-DD'),
-                      );
-                    }}
-                    disabled={dayjs(start).month() === 5}
-                  >
-                    OG
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      // up until end of July
-                      const current = dayjs(start);
+                        addForm.setFieldValue(
+                          'end',
+                          nextJune.format('YYYY-MM-DD'),
+                        );
 
-                      const nextJuly = current
-                        .month(6) // July is month 6 (0-indexed)
-                        .year(current.year() + (current.month() >= 6 ? 1 : 0))
-                        .endOf('month');
+                        addForm.setFieldValue('offer_name', 'OG');
+                      }}
+                      disabled={dayjs(start).month() === 5}
+                    >
+                      OG
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        // up until end of July
+                        const current = dayjs(start);
 
-                      addForm.setFieldValue(
-                        'end',
-                        nextJuly.format('YYYY-MM-DD'),
-                      );
-                    }}
-                    disabled={dayjs(start).month() === 6}
-                  >
-                    OL
-                  </Button>
-                </div>
-              )}
+                        const nextJuly = current
+                          .month(6) // July is month 6 (0-indexed)
+                          .year(current.year() + (current.month() >= 6 ? 1 : 0))
+                          .endOf('month');
+
+                        addForm.setFieldValue(
+                          'end',
+                          nextJuly.format('YYYY-MM-DD'),
+                        );
+
+                        addForm.setFieldValue('offer_name', 'OL');
+                      }}
+                      disabled={dayjs(start).month() === 6}
+                    >
+                      OL
+                    </Button>
+                  </div>
+                )
+              }
+            </addForm.Subscribe>
+            <addForm.Subscribe selector={(state) => state.values.offer_name}>
+              {(offerName) =>
+                offerName ? (
+                  <div className="flex items-center col-span-full">
+                    <Tag color="green">
+                      Offerta {offerName === 'OG' ? 'Giugno' : 'Luglio'}
+                    </Tag>
+                    <Button
+                      size="small"
+                      type="dashed"
+                      onClick={() => {
+                        addForm.setFieldValue('offer_name', null);
+                      }}
+                    >
+                      <CloseOutlined />
+                    </Button>
+                  </div>
+                ) : null
+              }
             </addForm.Subscribe>
             <addForm.AppField
               name="price"
@@ -491,136 +531,160 @@ export function CustomerSubscriptions({
               )}
             </editForm.AppField>
             <editForm.Subscribe selector={(state) => state.values.start}>
-              {(start) => (
-                <div className="flex gap-2 items-center col-span-full">
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      editForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(1, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    1M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      editForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(2, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    2M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      editForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(3, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    3M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      editForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(4, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    4M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      editForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(5, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    5M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      editForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(6, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    6M
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      editForm.setFieldValue(
-                        'end',
-                        dayjs(start).add(13, 'month').format('YYYY-MM-DD'),
-                      );
-                    }}
-                  >
-                    12M+1
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      // up until end of june
-                      const current = dayjs(start);
+              {(start) =>
+                start && (
+                  <div className="flex gap-2 items-center col-span-full">
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        editForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(1, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      1M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        editForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(2, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      2M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        editForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(3, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      3M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        editForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(4, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      4M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        editForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(5, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      5M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        editForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(6, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      6M
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        editForm.setFieldValue(
+                          'end',
+                          dayjs(start).add(13, 'month').format('YYYY-MM-DD'),
+                        );
+                      }}
+                    >
+                      12M+1
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        // up until end of june
+                        const current = dayjs(start);
 
-                      const nextJune = current
-                        .month(5) // June is month 5 (0-indexed)
-                        .year(current.year() + (current.month() >= 5 ? 1 : 0))
-                        .endOf('month');
+                        const nextJune = current
+                          .month(5) // June is month 5 (0-indexed)
+                          .year(current.year() + (current.month() >= 5 ? 1 : 0))
+                          .endOf('month');
 
-                      editForm.setFieldValue(
-                        'end',
-                        nextJune.format('YYYY-MM-DD'),
-                      );
-                    }}
-                    disabled={dayjs(start).month() === 5}
-                  >
-                    OG
-                  </Button>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    onClick={() => {
-                      // up until end of July
-                      const current = dayjs(start);
+                        editForm.setFieldValue(
+                          'end',
+                          nextJune.format('YYYY-MM-DD'),
+                        );
+                        editForm.setFieldValue('offer_name', 'OG');
+                      }}
+                      disabled={dayjs(start).month() === 5}
+                    >
+                      OG
+                    </Button>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        // up until end of July
+                        const current = dayjs(start);
 
-                      const nextJuly = current
-                        .month(6) // July is month 6 (0-indexed)
-                        .year(current.year() + (current.month() >= 6 ? 1 : 0))
-                        .endOf('month');
+                        const nextJuly = current
+                          .month(6) // July is month 6 (0-indexed)
+                          .year(current.year() + (current.month() >= 6 ? 1 : 0))
+                          .endOf('month');
 
-                      editForm.setFieldValue(
-                        'end',
-                        nextJuly.format('YYYY-MM-DD'),
-                      );
-                    }}
-                    disabled={dayjs(start).month() === 6}
-                  >
-                    OL
-                  </Button>
-                </div>
-              )}
+                        editForm.setFieldValue(
+                          'end',
+                          nextJuly.format('YYYY-MM-DD'),
+                        );
+                        editForm.setFieldValue('offer_name', 'OL');
+                      }}
+                      disabled={dayjs(start).month() === 6}
+                    >
+                      OL
+                    </Button>
+                  </div>
+                )
+              }
+            </editForm.Subscribe>
+            <editForm.Subscribe selector={(state) => state.values.offer_name}>
+              {(offerName) =>
+                offerName ? (
+                  <div className="flex items-center col-span-full">
+                    <Tag color="green">
+                      Offerta {offerName === 'OG' ? 'Giugno' : 'Luglio'}
+                    </Tag>
+                    <Button
+                      size="small"
+                      type="dashed"
+                      onClick={() => {
+                        editForm.setFieldValue('offer_name', null);
+                      }}
+                    >
+                      <CloseOutlined />
+                    </Button>
+                  </div>
+                ) : null
+              }
             </editForm.Subscribe>
             <editForm.AppField
               name="price"

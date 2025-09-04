@@ -22,8 +22,9 @@ SELECT
     subscriptions.end,
     subscriptions.price,
     subscriptions.paid,
-    subscriptions.days
-FROM customers 
+    subscriptions.days,
+    subscriptions.offer_name
+FROM customers
 LEFT JOIN subscriptions ON subscriptions.customer_id = customers.id
 LEFT JOIN subscription_types ON subscriptions.subscription_type_id = subscription_types.id
 ORDER BY customers.id
