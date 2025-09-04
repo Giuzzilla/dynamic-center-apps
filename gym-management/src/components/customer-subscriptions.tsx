@@ -157,8 +157,8 @@ export function CustomerSubscriptions({
                 );
               },
             },
-            { title: 'Prezzo', dataIndex: 'price', key: 'price' },
             { title: 'Pagato', dataIndex: 'paid', key: 'paid' },
+            { title: 'Prezzo', dataIndex: 'price', key: 'price' },
             {
               title: '',
               key: 'actions',
@@ -436,21 +436,6 @@ export function CustomerSubscriptions({
               }
             </addForm.Subscribe>
             <addForm.AppField
-              name="price"
-              validators={{
-                onSubmit: ({ value }) =>
-                  value && value < 0 ? 'Inserisci un prezzo valido' : undefined,
-              }}
-              children={(field) => (
-                <field.NumericField
-                  label="Prezzo"
-                  placeholder="Inserisci il Prezzo"
-                  min={0}
-                  step={100}
-                />
-              )}
-            />
-            <addForm.AppField
               name="paid"
               validators={{
                 onSubmit: ({ value }) =>
@@ -462,6 +447,21 @@ export function CustomerSubscriptions({
                 <field.NumericField
                   label="Pagato"
                   placeholder="Inserisci quanto è stato pagato"
+                  min={0}
+                  step={100}
+                />
+              )}
+            />
+            <addForm.AppField
+              name="price"
+              validators={{
+                onSubmit: ({ value }) =>
+                  value && value < 0 ? 'Inserisci un prezzo valido' : undefined,
+              }}
+              children={(field) => (
+                <field.NumericField
+                  label="Prezzo"
+                  placeholder="Inserisci il Prezzo"
                   min={0}
                   step={100}
                 />
@@ -687,21 +687,6 @@ export function CustomerSubscriptions({
               }
             </editForm.Subscribe>
             <editForm.AppField
-              name="price"
-              validators={{
-                onSubmit: ({ value }) =>
-                  value && value < 0 ? 'Inserisci un prezzo valido' : undefined,
-              }}
-              children={(field) => (
-                <field.NumericField
-                  label="Prezzo"
-                  placeholder="Inserisci il Prezzo"
-                  min={0}
-                  step={100}
-                />
-              )}
-            />
-            <editForm.AppField
               name="paid"
               validators={{
                 onSubmit: ({ value }) =>
@@ -713,6 +698,21 @@ export function CustomerSubscriptions({
                 <field.NumericField
                   label="Pagato"
                   placeholder="Inserisci quanto è stato pagato"
+                  min={0}
+                  step={100}
+                />
+              )}
+            />
+            <editForm.AppField
+              name="price"
+              validators={{
+                onSubmit: ({ value }) =>
+                  value && value < 0 ? 'Inserisci un prezzo valido' : undefined,
+              }}
+              children={(field) => (
+                <field.NumericField
+                  label="Prezzo"
+                  placeholder="Inserisci il Prezzo"
                   min={0}
                   step={100}
                 />
