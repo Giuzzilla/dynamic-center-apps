@@ -472,6 +472,109 @@ export const CustomersTable = ({
       },
     },
     {
+      title: 'Pagamento',
+      dataIndex: 'subscriptions',
+      key: 'payment',
+      render: (
+        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
+      ) => {
+        const sub = getSubscription(subscriptions, subscriptionTypeFilter);
+        if (!sub) {
+          return '/';
+        }
+
+        return (
+          <div
+            key={sub.id}
+            className={
+              sub.paid && sub.price && sub.paid < sub.price
+                ? 'text-red-700'
+                : ''
+            }
+          >
+            {sub.paid ? `${sub.paid}€` : ''} /{' '}
+            {sub.price ? `${sub.price}€` : ''}
+          </div>
+        );
+      },
+      filters: [
+        { value: 'missing_payment', text: 'Pagamento incompleto' },
+        { value: 'fully_paid', text: 'Pagato per intero' },
+        { value: 'missing_data', text: 'Dati mancanti' },
+      ],
+      onFilter: (value, record) => {
+        const { subscriptions } = record;
+        const sub = getSubscription(subscriptions, subscriptionTypeFilter);
+        if (!sub) {
+          return false;
+        }
+
+        if (value === 'missing_data') {
+          return sub.price === null || sub.paid === null;
+        }
+
+        if (value === 'missing_payment') {
+          return (
+            sub.price !== null && sub.paid !== null && sub.paid < sub.price
+          );
+        }
+
+        if (value === 'fully_paid') {
+          return (
+            sub.price !== null && sub.paid !== null && sub.paid >= sub.price
+          );
+        }
+
+        return false;
+      },
+    },
+    {
+      title: 'Pagamento',
+      dataIndex: 'subscriptions',
+      key: 'payment_export',
+      hidden: true,
+      render: (
+        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
+      ) => {
+        const sub = getSubscription(subscriptions, subscriptionTypeFilter);
+        if (!sub) {
+          return '/';
+        }
+
+        return `${sub.paid ? `${sub.paid}€` : ''} / ${sub.price ? `${sub.price}€` : ''}`;
+      },
+      filters: [
+        { value: 'missing_payment', text: 'Pagamento incompleto' },
+        { value: 'fully_paid', text: 'Pagato per intero' },
+        { value: 'missing_data', text: 'Dati mancanti' },
+      ],
+      onFilter: (value, record) => {
+        const { subscriptions } = record;
+        const sub = getSubscription(subscriptions, subscriptionTypeFilter);
+        if (!sub) {
+          return false;
+        }
+
+        if (value === 'missing_data') {
+          return sub.price === null || sub.paid === null;
+        }
+
+        if (value === 'missing_payment') {
+          return (
+            sub.price !== null && sub.paid !== null && sub.paid < sub.price
+          );
+        }
+
+        if (value === 'fully_paid') {
+          return (
+            sub.price !== null && sub.paid !== null && sub.paid >= sub.price
+          );
+        }
+
+        return false;
+      },
+    },
+    {
       title: 'Azioni',
       key: 'action',
       render: (_: unknown, record: CustomerWithSubscriptionsDTO) => {
