@@ -166,6 +166,7 @@ export const CustomersTable = ({
       title: 'Scadenza Abbonamento',
       dataIndex: 'subscriptions',
       key: 'subscriptions',
+      hidden: subscriptionTypeFilter === null,
       render: (
         subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
       ) => {
@@ -475,6 +476,7 @@ export const CustomersTable = ({
       title: 'Pagamento',
       dataIndex: 'subscriptions',
       key: 'payment',
+      hidden: subscriptionTypeFilter === null,
       render: (
         subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
       ) => {
