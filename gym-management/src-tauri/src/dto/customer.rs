@@ -31,6 +31,7 @@ pub struct CustomerDTO {
     pub created_at: NaiveDateTime,
     pub hidden: bool,
     pub gym_program_number: Option<String>,
+    pub rules_and_privacy_accepted: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]

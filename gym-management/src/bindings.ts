@@ -48,6 +48,14 @@ async editCustomerGymProgramNumber(customerId: number, gymProgramNumber: string 
     else return { status: "error", error: e  as any };
 }
 },
+async editCustomerRulesAndPrivacyAccepted(customerId: number, rulesAndPrivacyAccepted: boolean) : Promise<Result<CustomerDTO, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("edit_customer_rules_and_privacy_accepted", { customerId, rulesAndPrivacyAccepted }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async deleteCustomer(customerId: number) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("delete_customer", { customerId }) };
@@ -174,7 +182,7 @@ async customerNotes(customerId: number) : Promise<Result<CustomerNoteDTO[], stri
 
 export type CreateCustomerDTO = { first_name: string; last_name: string; fiscal_code: string; nickname: string | null; email: string | null; phone_number: string | null; registered_on: string; address: string; postal_code: string; city: string; birth_date: string; hidden: boolean }
 export type CreateSubscriptionDTO = { customer_id: number; subscription_type_id: number; start: string | null; end: string | null; price: number | null; paid: number | null; days: string | null; offer_name: string | null }
-export type CustomerDTO = { id: number; first_name: string; last_name: string; nickname: string | null; birth_date: string | null; email: string | null; phone_number: string | null; fiscal_code: string | null; address: string | null; postal_code: string | null; city: string | null; registered_on: string | null; medical_certificate_valid_until: string | null; created_at: string; hidden: boolean; gym_program_number: string | null }
+export type CustomerDTO = { id: number; first_name: string; last_name: string; nickname: string | null; birth_date: string | null; email: string | null; phone_number: string | null; fiscal_code: string | null; address: string | null; postal_code: string | null; city: string | null; registered_on: string | null; medical_certificate_valid_until: string | null; created_at: string; hidden: boolean; gym_program_number: string | null; rules_and_privacy_accepted: boolean }
 export type CustomerNoteDTO = { id: number; customer_id: number; note: string; created_at: string }
 export type CustomerWithSubscriptionsDTO = { customer: CustomerDTO; subscriptions: SubscriptionDTO[] }
 export type EditCustomerDTO = { id: number; first_name: string; last_name: string; fiscal_code: string | null; email: string | null; phone_number: string | null; nickname: string | null; registered_on: string | null; address: string | null; postal_code: string | null; city: string | null; birth_date: string | null; hidden: boolean }

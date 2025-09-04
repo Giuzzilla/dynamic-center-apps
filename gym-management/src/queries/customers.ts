@@ -423,6 +423,53 @@ export const useEditCustomerGymProgramNumber = (customer_id: number) => {
   });
 };
 
+async function editCustomerRulesAndPrivacyAccepted(
+  customer_id: number,
+  rules_and_privacy_accepted: boolean,
+) {
+  const response = await commands.editCustomerRulesAndPrivacyAccepted(
+    customer_id,
+    rules_and_privacy_accepted,
+  );
+  if (response.status === 'error') {
+    throw new Error(response.error);
+  }
+  return response.data;
+}
+
+export const useEditCustomerRulesAndPrivacy = (customer_id: number) => {
+  const queryClient = useQueryClient();
+  const { message } = AntdApp.useApp();
+
+  return useMutation({
+    mutationFn: ({
+      rules_and_privacy_accepted,
+    }: {
+      rules_and_privacy_accepted: boolean;
+    }) =>
+      editCustomerRulesAndPrivacyAccepted(
+        customer_id,
+        rules_and_privacy_accepted,
+      ),
+    onSuccess: async (customer) => {
+      queryClient.setQueryData(
+        customersQueryOptions.queryKey,
+        (oldCustomers) => {
+          if (oldCustomers === undefined) return undefined;
+
+          return oldCustomers.map((data) =>
+            data.customer.id === customer.id
+              ? { customer, subscriptions: data.subscriptions }
+              : data,
+          );
+        },
+      );
+      message.success('Utente modificato con successo!');
+    },
+    onError: () => message.error('Errore durante la modifica del cliente'),
+  });
+};
+
 async function deleteCustomer(customer_id: number) {
   const response = await commands.deleteCustomer(customer_id);
   if (response.status === 'error') {

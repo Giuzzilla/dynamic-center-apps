@@ -23,6 +23,7 @@ import {
   useEditCustomerGymProgramNumber,
   useEditCustomerImage,
   useEditCustomerMedicalCertificate,
+  useEditCustomerRulesAndPrivacy as useEditCustomerRulesAndPrivacyAccepted,
   useRemoveCustomerImage,
 } from '@/queries/customers';
 import { EditCustomerForm } from './edit-customer-form';
@@ -37,6 +38,8 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
     useEditCustomerMedicalCertificate(customer.id);
   const { mutateAsync: editCustomerGymProgramNumber } =
     useEditCustomerGymProgramNumber(customer.id);
+  const { mutateAsync: editCustomerRulesAndPrivacyAccepted } =
+    useEditCustomerRulesAndPrivacyAccepted(customer.id);
   const { mutateAsync: deleteCustomer } = useDeleteCustomer(customer.id);
 
   const router = useRouter();
@@ -265,6 +268,20 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                   'Nessuna scheda'
                 )}
               </span>
+            </div>
+            <div className="flex gap-2 items-center">
+              <Button
+                type="text"
+                onClick={async () => {
+                  await editCustomerRulesAndPrivacyAccepted({
+                    rules_and_privacy_accepted:
+                      !customer.rules_and_privacy_accepted,
+                  });
+                }}
+              >
+                <Switch checked={customer.rules_and_privacy_accepted} />
+              </Button>
+              <span>Regolamento & Privacy</span>
             </div>
           </div>
         </div>
