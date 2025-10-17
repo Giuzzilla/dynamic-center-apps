@@ -1,6 +1,7 @@
 import {
   createRootRoute,
   Outlet,
+  useRouter,
   useRouterState,
 } from '@tanstack/react-router';
 
@@ -16,32 +17,40 @@ import { useStore } from '@/hooks/use-store';
 export const Route = createRootRoute({
   component: () => {
     const routeContext = useRouterState();
+    const router = useRouter();
 
     const { showHidden, setShowHidden } = useStore();
 
     // const [countdown, setCountdown] = useState(COUNTDOWN);
 
-    const hideOnKeydown = useCallback(
+    const keydownHandler = useCallback(
       (event: KeyboardEvent) => {
         if (['k', 'K'].includes(event.key) && event.ctrlKey) {
           event.preventDefault();
           setShowHidden(!showHidden);
         }
+
+        if (['r', 'R'].includes(event.key) && event.ctrlKey) {
+          event.preventDefault();
+          router.navigate({
+            to: '/clienti',
+          });
+        }
       },
-      [showHidden, setShowHidden],
+      [router, showHidden, setShowHidden],
     );
 
     // const resetCountdown = useCallback(() => setCountdown(COUNTDOWN), []);
 
     useEffect(() => {
-      document.addEventListener('keydown', hideOnKeydown);
+      document.addEventListener('keydown', keydownHandler);
       // document.addEventListener('keydown', resetCountdown);
       // document.addEventListener('click', resetCountdown);
 
       return () => {
-        document.removeEventListener('keydown', hideOnKeydown);
+        document.removeEventListener('keydown', keydownHandler);
       };
-    }, [hideOnKeydown]); //  [hideOnKeydown, resetCountdown]);
+    }, [keydownHandler]); //  [hideOnKeydown, resetCountdown]);
 
     // useEffect(() => {
     //   if (!showHidden) return;

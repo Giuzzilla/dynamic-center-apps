@@ -76,7 +76,6 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
           </div>
           <div className="flex gap-2">
             <Button
-              size="small"
               type="dashed"
               onClick={async () => {
                 const filePath = await open({
@@ -125,11 +124,10 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
         </div>
         <div className="flex gap-2 items-center">
           <h1>{`${customer.first_name} ${customer.last_name}`}</h1>{' '}
-          <Button size="small" onClick={() => setEditingData(true)}>
+          <Button onClick={() => setEditingData(true)}>
             <EditOutlined />
           </Button>
           <Button
-            size="small"
             onClick={() =>
               confirm({
                 title:
@@ -217,6 +215,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                   <DatePicker
                     value={dayjs(customer.medical_certificate_valid_until)}
                     allowClear={false}
+                    size="large"
                     format={['DD/MM/YYYY', 'DDMMYYYY']}
                     onChange={async (value) => {
                       await editCustomerMedicalCertificate({
@@ -305,6 +304,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                 label: gadget.name,
                 value: gadget.id,
               }))}
+              size="large"
               value={gadgets.map((g) => g.id)}
               onChange={async (values) => {
                 const selectedGadgets = gadgetTypes.filter((g) =>

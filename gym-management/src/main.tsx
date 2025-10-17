@@ -56,6 +56,12 @@ if (rootElement && !rootElement.innerHTML) {
             Descriptions: {
               itemPaddingBottom: 4,
             },
+            Table: {
+              cellFontSize: 18,
+            },
+            Modal: {
+              titleFontSize: 18,
+            },
           },
         }}
       >

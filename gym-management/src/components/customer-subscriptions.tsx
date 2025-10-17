@@ -110,7 +110,14 @@ export function CustomerSubscriptions({
                     <span className="text-gray-500">{text}</span>
                     {record.offer_name && (
                       <div>
-                        <Tag color="green">
+                        <Tag
+                          color="green"
+                          style={{
+                            fontSize: '16px',
+                            paddingTop: '5px',
+                            paddingBottom: '5px',
+                          }}
+                        >
                           Offerta{' '}
                           {record.offer_name === 'OG' ? 'Giugno' : 'Luglio'}
                         </Tag>
@@ -205,6 +212,7 @@ export function CustomerSubscriptions({
           addForm.reset();
         }}
         footer={null}
+        width="800px"
       >
         <addForm.AppForm>
           <div className="grid grid-cols-2 gap-4 max-w-4xl mb-4">
@@ -234,7 +242,7 @@ export function CustomerSubscriptions({
                         {(field) => (
                           <div>
                             <label htmlFor={field.name}>
-                              <div>Giorni</div>
+                              <div className="text-base">Giorni</div>
                             </label>
                             <Checkbox.Group
                               name={field.name}
@@ -419,11 +427,17 @@ export function CustomerSubscriptions({
               {(offerName) =>
                 offerName ? (
                   <div className="flex items-center col-span-full">
-                    <Tag color="green">
+                    <Tag
+                      color="green"
+                      style={{
+                        fontSize: '16px',
+                        paddingTop: '5px',
+                        paddingBottom: '5px',
+                      }}
+                    >
                       Offerta {offerName === 'OG' ? 'Giugno' : 'Luglio'}
                     </Tag>
                     <Button
-                      size="small"
                       type="dashed"
                       onClick={() => {
                         addForm.setFieldValue('offer_name', null);
@@ -478,6 +492,7 @@ export function CustomerSubscriptions({
           setEditingSubscription(null);
           editForm.reset();
         }}
+        width="800px"
         footer={null}
       >
         <editForm.AppForm>
@@ -670,11 +685,17 @@ export function CustomerSubscriptions({
               {(offerName) =>
                 offerName ? (
                   <div className="flex items-center col-span-full">
-                    <Tag color="green">
+                    <Tag
+                      color="green"
+                      style={{
+                        fontSize: '16px',
+                        paddingTop: '5px',
+                        paddingBottom: '5px',
+                      }}
+                    >
                       Offerta {offerName === 'OG' ? 'Giugno' : 'Luglio'}
                     </Tag>
                     <Button
-                      size="small"
                       type="dashed"
                       onClick={() => {
                         editForm.setFieldValue('offer_name', null);

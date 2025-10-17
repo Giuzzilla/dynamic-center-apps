@@ -92,11 +92,12 @@ export default function Clienti() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <h1>Clienti</h1>
-          <em className="text-gray-500">({currentCustomers.length})</em>
+          <em className="text-gray-500 text-lg">({currentCustomers.length})</em>
           <div className="flex-grow">
             <Button
               onClick={() => setCreateCustomerModalVisible(true)}
               type="primary"
+              size="large"
             >
               <PlusIcon />
               Crea
@@ -115,6 +116,7 @@ export default function Clienti() {
         </div>
         <div>
           <Segmented
+            size="large"
             options={[
               ...subTypes.map((type) => ({
                 label: type.title,

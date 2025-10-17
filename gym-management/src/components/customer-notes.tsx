@@ -66,7 +66,7 @@ export function CustomerNotes({ customer }: { customer: CustomerDTO }) {
           loading={isPending}
           renderItem={(item) => (
             <List.Item key={item.id}>
-              <Card hoverable size="small" style={{ width: '100%' }}>
+              <Card hoverable style={{ width: '100%' }}>
                 <div className="flex justify-between items-center">
                   <Popover
                     trigger="click"
@@ -107,7 +107,7 @@ export function CustomerNotes({ customer }: { customer: CustomerDTO }) {
                       {item.created_at && (
                         <div className="flex gap-4 items-center">
                           <CalendarDaysIcon className="text-gray-400" />
-                          <span className="text-black text-opacity-70">
+                          <span className="text-black text-opacity-70 text-base">
                             {item.created_at
                               ? dayjs
                                   .utc(item.created_at)
@@ -118,7 +118,7 @@ export function CustomerNotes({ customer }: { customer: CustomerDTO }) {
                         </div>
                       )}
 
-                      <div>{item.note}</div>
+                      <div className="text-base">{item.note}</div>
                     </div>
                   </Popover>
                   <Button

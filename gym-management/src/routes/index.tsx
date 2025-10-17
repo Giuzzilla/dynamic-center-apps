@@ -58,12 +58,13 @@ function Index() {
                 search: { searchText },
               })
             }
+            size="large"
           >
             Cerca
           </Button>
         </div>
         <Link to="/clienti">
-          <Button type="link">
+          <Button type="link" size="large">
             Vai alla lista clienti <ArrowRightOutlined />
           </Button>
         </Link>

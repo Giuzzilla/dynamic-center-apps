@@ -225,11 +225,12 @@ export const CustomersTable = ({
         return Math.max(...second) - Math.max(...first);
       },
       filterDropdown: ({ setSelectedKeys, confirm }) => (
-        <div className="flex flex-col gap-4 m-4">
+        <div className="flex flex-col gap-4 m-4 text-base">
           <div>
             <div>Scadenza:</div>
             <DatePicker.RangePicker
               value={subscriptionDates}
+              size="large"
               disabled={subscriptionDaysFilter.length > 0}
               allowEmpty={[true, true]}
               format={['DD/MM/YYYY', 'DDMMYYYY']}
@@ -258,6 +259,7 @@ export const CustomersTable = ({
             <Select
               className="w-full"
               mode="multiple"
+              size="large"
               placeholder="Filtra per giorni"
               options={[
                 { label: 'Lunedì', value: '1' },
@@ -378,11 +380,12 @@ export const CustomersTable = ({
         return dayjs(first).diff(dayjs(second));
       },
       filterDropdown: ({ setSelectedKeys, confirm }) => (
-        <div className="flex flex-col gap-4 m-4">
+        <div className="flex flex-col gap-4 m-4 text-base">
           <div>
             <div>Mostra:</div>
             <Select
               className="w-full"
+              size="large"
               options={[
                 { label: 'Tutti', value: null },
                 { label: 'Scaduti', value: 'expired' },
@@ -407,6 +410,7 @@ export const CustomersTable = ({
               value={certificateDates}
               disabled={certificateInvalidFor !== null}
               allowEmpty={[true, true]}
+              size="large"
               allowClear
               format={['DD/MM/YYYY', 'DDMMYYYY']}
               onChange={(dates) => {
@@ -641,7 +645,7 @@ export const CustomersTable = ({
         }}
         className="mt-4"
       >
-        <Button>
+        <Button size="large">
           Esporta
           <DownOutlined />
         </Button>

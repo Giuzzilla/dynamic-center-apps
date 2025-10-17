@@ -11,7 +11,9 @@ function FieldInfo({ field }: { field: AnyFieldApi }) {
   return (
     <>
       {field.state.meta.isTouched && !field.state.meta.isValid ? (
-        <em className="text-red-600">{field.state.meta.errors.join(', ')}</em>
+        <em className="text-red-600 text-base">
+          {field.state.meta.errors.join(', ')}
+        </em>
       ) : null}
       {field.state.meta.isValidating ? 'Validating...' : null}
     </>
@@ -35,7 +37,7 @@ const TextField = ({
   return (
     <div>
       {label ? (
-        <label htmlFor={field.name}>
+        <label htmlFor={field.name} className="text-base">
           <div>{label}</div>
         </label>
       ) : null}
@@ -47,6 +49,7 @@ const TextField = ({
           value={field.state.value}
           onChange={(e) => field.handleChange(e.target.value)}
           placeholder={placeholder}
+          size="large"
         />
       ) : (
         <Input.TextArea
@@ -56,6 +59,7 @@ const TextField = ({
           onChange={(e) => field.handleChange(e.target.value)}
           placeholder={placeholder}
           autoSize={{ minRows: 2, maxRows: 5 }}
+          size="large"
         />
       )}
       <FieldInfo field={field} />
@@ -80,7 +84,7 @@ const NumericField = ({
 
   return (
     <div>
-      <label htmlFor={field.name}>
+      <label htmlFor={field.name} className="text-base">
         <div>{label}</div>
       </label>
       <Input
@@ -93,6 +97,7 @@ const NumericField = ({
         value={field.state.value}
         onChange={(e) => field.handleChange(Number(e.target.value))}
         placeholder={placeholder}
+        size="large"
       />
       <FieldInfo field={field} />
     </div>
@@ -112,7 +117,7 @@ const SelectField = <T extends string | number>({
 
   return (
     <div>
-      <label htmlFor={field.name}>
+      <label htmlFor={field.name} className="text-base">
         <div>{label}</div>
       </label>
       <Select
@@ -121,6 +126,7 @@ const SelectField = <T extends string | number>({
         onChange={(value) => field.handleChange(value)}
         placeholder={placeholder}
         options={options}
+        size="large"
       />
       <FieldInfo field={field} />
     </div>
@@ -132,7 +138,7 @@ const SwitchField = ({ label }: { label: string }) => {
 
   return (
     <div>
-      <label htmlFor={field.name}>
+      <label htmlFor={field.name} className="text-base">
         <div>{label}</div>
       </label>
       <Switch
@@ -158,7 +164,7 @@ const DatePickerField = ({
 
   return (
     <div>
-      <label htmlFor={field.name}>
+      <label htmlFor={field.name} className="text-base">
         <div>{label}</div>
       </label>
       <DatePicker
@@ -172,6 +178,7 @@ const DatePickerField = ({
         }
         placeholder={placeholder}
         className="w-full"
+        size="large"
       />
       <FieldInfo field={field} />
     </div>
@@ -214,6 +221,7 @@ function SubmitButton({
       {(isSubmitting) => (
         <Button
           type="primary"
+          size="large"
           disabled={isSubmitting}
           loading={isSubmitting}
           onClick={async () => await form.handleSubmit()}
