@@ -2,6 +2,7 @@
     all(not(debug_assertions), target_os = "windows"),
     windows_subsystem = "windows"
 )]
+#![feature(stmt_expr_attributes)]
 
 use itertools::Itertools;
 
@@ -9,7 +10,7 @@ use chrono::NaiveDate;
 use specta_typescript::Typescript;
 use sqlx::sqlite::SqlitePool;
 use tauri::{AppHandle, Manager};
-use tauri_specta::{collect_commands, Builder};
+use tauri_specta::{Builder, collect_commands};
 
 mod db;
 mod dto;
@@ -1030,13 +1031,15 @@ pub fn run() {
         .export(Typescript::default(), "../src/bindings.ts")
         .expect("Failed to export typescript bindings");
 
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            let _ = app
-                .get_webview_window("main")
-                .expect("no main window")
-                .set_focus();
-        }))
+    let mut tauri_builder = tauri::Builder::default();
+
+    #[cfg(desktop)]
+    {
+        tauri_builder =
+            tauri_builder.plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}));
+    }
+
+    tauri_builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(builder.invoke_handler())
