@@ -1,6 +1,5 @@
 import type { CustomerDTO, EditCustomerDTO } from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
-import { useStore } from '@/hooks/use-store';
 import { useEditCustomer } from '@/queries/customers';
 
 export function EditCustomerForm({

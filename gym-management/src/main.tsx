@@ -51,13 +51,14 @@ if (rootElement && !rootElement.innerHTML) {
             colorPrimary: '#16a34a',
             colorTextBase: '#000',
             colorLink: '#16a34a',
+            fontSize: 18,
           },
           components: {
             Descriptions: {
               itemPaddingBottom: 4,
             },
             Table: {
-              cellFontSize: 18,
+              cellFontSize: 17,
             },
             Modal: {
               titleFontSize: 18,
