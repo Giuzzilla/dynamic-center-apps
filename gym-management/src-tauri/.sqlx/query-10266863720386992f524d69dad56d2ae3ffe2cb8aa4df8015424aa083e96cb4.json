@@ -54,8 +54,13 @@
         "type_info": "Text"
       },
       {
-        "name": "title",
+        "name": "skip_july_option",
         "ordinal": 10,
+        "type_info": "Bool"
+      },
+      {
+        "name": "title",
+        "ordinal": 11,
         "type_info": "Text"
       }
     ],
@@ -73,6 +78,7 @@
       true,
       true,
       true,
+      false,
       false
     ]
   },

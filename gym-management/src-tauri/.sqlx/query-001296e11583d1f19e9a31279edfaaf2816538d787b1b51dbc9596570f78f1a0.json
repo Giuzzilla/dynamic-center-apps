@@ -82,6 +82,11 @@
         "name": "gym_program_number",
         "ordinal": 15,
         "type_info": "Text"
+      },
+      {
+        "name": "rules_and_privacy_accepted",
+        "ordinal": 16,
+        "type_info": "Bool"
       }
     ],
     "parameters": {
@@ -103,7 +108,8 @@
       true,
       false,
       false,
-      true
+      true,
+      false
     ]
   },
   "hash": "001296e11583d1f19e9a31279edfaaf2816538d787b1b51dbc9596570f78f1a0"

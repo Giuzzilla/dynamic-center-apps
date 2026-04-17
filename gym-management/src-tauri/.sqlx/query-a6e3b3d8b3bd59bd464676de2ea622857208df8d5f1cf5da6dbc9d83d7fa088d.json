@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "UPDATE customers\n        SET\n            gym_program_number = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number\n        ",
+  "query": "UPDATE customers\n        SET\n            first_name = ?,\n            last_name = ?,\n            fiscal_code = ?,\n            email = ?,\n            phone_number = ?,\n            nickname = ?,\n            registered_on = ?,\n            address = ?,\n            postal_code = ?,\n            city = ?,\n            birth_date = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number,\n            rules_and_privacy_accepted\n        ",
   "describe": {
     "columns": [
       {
@@ -82,10 +82,15 @@
         "name": "gym_program_number",
         "ordinal": 15,
         "type_info": "Text"
+      },
+      {
+        "name": "rules_and_privacy_accepted",
+        "ordinal": 16,
+        "type_info": "Bool"
       }
     ],
     "parameters": {
-      "Right": 2
+      "Right": 12
     },
     "nullable": [
       false,
@@ -103,8 +108,9 @@
       false,
       true,
       false,
-      true
+      true,
+      false
     ]
   },
-  "hash": "e02d65811e1b01c117cf5d325e27eb65af12a792fb767f111e8c9bf393912e10"
+  "hash": "a6e3b3d8b3bd59bd464676de2ea622857208df8d5f1cf5da6dbc9d83d7fa088d"
 }

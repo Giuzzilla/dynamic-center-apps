@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "UPDATE customers\n        SET\n            first_name = ?,\n            last_name = ?,\n            fiscal_code = ?,\n            email = ?,\n            phone_number = ?,\n            nickname = ?,\n            registered_on = ?,\n            address = ?,\n            postal_code = ?,\n            city = ?,\n            birth_date = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number\n        ",
+  "query": "UPDATE customers\n        SET\n            gym_program_number = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number,\n            rules_and_privacy_accepted\n        ",
   "describe": {
     "columns": [
       {
@@ -82,10 +82,15 @@
         "name": "gym_program_number",
         "ordinal": 15,
         "type_info": "Text"
+      },
+      {
+        "name": "rules_and_privacy_accepted",
+        "ordinal": 16,
+        "type_info": "Bool"
       }
     ],
     "parameters": {
-      "Right": 12
+      "Right": 2
     },
     "nullable": [
       false,
@@ -103,8 +108,9 @@
       false,
       true,
       false,
-      true
+      true,
+      false
     ]
   },
-  "hash": "62e72f37a73204ab8e7e1618d449eab4b2f11815ab9c007873c4fc7a3a6eea38"
+  "hash": "c2d134995b4614b31faf1688689cc4bf8ad5167dcb7888b78cf85c075c428ec0"
 }

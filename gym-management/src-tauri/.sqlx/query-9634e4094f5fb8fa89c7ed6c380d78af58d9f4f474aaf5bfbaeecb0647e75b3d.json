@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT gadget_types.id, gadget_types.name FROM gadget_types INNER JOIN gadget_customer_association ON gadget_types.id = gadget_customer_association.gadget_type_id WHERE gadget_customer_association.customer_id = ? ORDER BY gadget_types.id",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "9634e4094f5fb8fa89c7ed6c380d78af58d9f4f474aaf5bfbaeecb0647e75b3d"
+}

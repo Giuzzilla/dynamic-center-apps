@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days, offer_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+  "query": "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ?, days = ?, offer_name = ?, skip_july_option = ? WHERE id = ? RETURNING id",
   "describe": {
     "columns": [
       {
@@ -16,5 +16,5 @@
       false
     ]
   },
-  "hash": "02145b66c5e7c7b36e64635ea393eb40be12b8ddd8b13ffb477d8482e1d0ad2a"
+  "hash": "27f418b0ccab4e56064e2bcb47ca78f35841d80d9ddac6b4fadb59ac61511fc6"
 }

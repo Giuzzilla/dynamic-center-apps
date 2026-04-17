@@ -84,6 +84,7 @@ async fn customers(
                     paid: row.paid,
                     days: row.days,
                     offer_name: row.offer_name,
+                    skip_july_option: row.skip_july_option.unwrap_or(false),
                 })
                 .collect();
 
@@ -594,7 +595,7 @@ async fn create_subscription(
     let db = &state.db;
 
     let subscription_id = sqlx::query_scalar!(
-        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days, offer_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days, offer_name, skip_july_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
         create_subscription_dto.customer_id,
         create_subscription_dto.subscription_type_id,
         create_subscription_dto.start,
@@ -603,6 +604,7 @@ async fn create_subscription(
         create_subscription_dto.paid,
         create_subscription_dto.days,
         create_subscription_dto.offer_name,
+        create_subscription_dto.skip_july_option,
     )
     .fetch_one(db)
     .await
@@ -627,6 +629,7 @@ async fn create_subscription(
         paid: record.paid,
         days: record.days,
         offer_name: record.offer_name,
+        skip_july_option: record.skip_july_option,
     })?;
 
     Ok(subscription_return)
@@ -641,13 +644,14 @@ async fn edit_subscription(
     let db = &state.db;
 
     let subscription_id = sqlx::query_scalar!(
-        "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ?, days = ?, offer_name = ? WHERE id = ? RETURNING id",
+        "UPDATE subscriptions SET start = ?, end = ?, price = ?, paid = ?, days = ?, offer_name = ?, skip_july_option = ? WHERE id = ? RETURNING id",
         edit_subscription_dto.start,
         edit_subscription_dto.end,
         edit_subscription_dto.price,
         edit_subscription_dto.paid,
         edit_subscription_dto.days,
         edit_subscription_dto.offer_name,
+        edit_subscription_dto.skip_july_option,
         edit_subscription_dto.id,
     )
     .fetch_one(db)
@@ -673,6 +677,7 @@ async fn edit_subscription(
         paid: record.paid,
         days: record.days,
         offer_name: record.offer_name,
+        skip_july_option: record.skip_july_option,
     })?;
 
     Ok(subscription_return)

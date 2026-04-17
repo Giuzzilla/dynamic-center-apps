@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM gadget_customer_association WHERE customer_id = ? AND gadget_type_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "d784d2823c2ad0bca46588cdb17b54b52b37e4629b7e57a75352984e1143af83"
+}

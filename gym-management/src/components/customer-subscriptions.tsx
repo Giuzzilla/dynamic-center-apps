@@ -1,7 +1,3 @@
-import { CloseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Empty, Modal, Table, Tag } from 'antd';
-import dayjs from 'dayjs';
-import { useMemo, useState } from 'react';
 import type {
   CreateSubscriptionDTO,
   CustomerWithSubscriptionsDTO,
@@ -14,6 +10,10 @@ import {
   useEditSubscription,
 } from '@/queries/customers';
 import { useSubscriptionTypes } from '@/queries/subscription_types';
+import { CloseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { Button, Checkbox, Empty, Modal, Table, Tag } from 'antd';
+import dayjs from 'dayjs';
+import { useMemo, useState } from 'react';
 
 const { confirm } = Modal;
 
@@ -25,6 +25,59 @@ const DayOptions = [
   { label: 'V', value: '5' },
   { label: 'S', value: '6' },
 ];
+
+type EndDateOption =
+  | '1M'
+  | '2M'
+  | '3M'
+  | '4M'
+  | '5M'
+  | '6M'
+  | '12M+1'
+  | 'OG'
+  | 'OL';
+
+const MONTHS_BY_OPTION: Record<Exclude<EndDateOption, 'OG' | 'OL'>, number> = {
+  '1M': 1,
+  '2M': 2,
+  '3M': 3,
+  '4M': 4,
+  '5M': 5,
+  '6M': 6,
+  '12M+1': 13,
+};
+
+const rangeContainsJuly = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
+  for (let y = start.year(); y <= end.year(); y++) {
+    const julyStart = dayjs(`${y}-07-01`);
+    const julyEnd = dayjs(`${y}-07-31`);
+    if (!julyEnd.isBefore(start) && !julyStart.isAfter(end)) return true;
+  }
+  return false;
+};
+
+const calculateEndDate = (
+  start: string,
+  option: EndDateOption,
+  skipJuly: boolean,
+): string => {
+  const startDate = dayjs(start);
+
+  if (option === 'OG' || option === 'OL') {
+    const target = option === 'OG' ? 5 : 6;
+    return startDate
+      .month(target)
+      .year(startDate.year() + (startDate.month() >= target ? 1 : 0))
+      .endOf('month')
+      .format('YYYY-MM-DD');
+  }
+
+  let end = startDate.add(MONTHS_BY_OPTION[option], 'month');
+  if (skipJuly && rangeContainsJuly(startDate, end)) {
+    end = end.add(1, 'month');
+  }
+  return end.format('YYYY-MM-DD');
+};
 
 export function CustomerSubscriptions({
   customer,
@@ -57,6 +110,7 @@ export function CustomerSubscriptions({
       customer_id: customer.id,
       subscription_type_id: subscriptionTypes?.[0]?.id || 1,
       offer_name: null,
+      skip_july_option: false,
     } as CreateSubscriptionDTO,
     onSubmit: async ({ value }) => {
       await createSubscription(value);
@@ -74,6 +128,7 @@ export function CustomerSubscriptions({
       paid: editingSubscriptionData?.paid,
       days: editingSubscriptionData?.days,
       offer_name: editingSubscriptionData?.offer_name,
+      skip_july_option: editingSubscriptionData?.skip_july_option,
     } as EditSubscriptionDTO,
     onSubmit: async ({ value }) => {
       await editSubscription(value);
@@ -108,8 +163,8 @@ export function CustomerSubscriptions({
                 return (
                   <div className="flex flex-col gap-2">
                     <span className="text-gray-500">{text}</span>
-                    {record.offer_name && (
-                      <div>
+                    <div className="flex gap-1">
+                      {record.offer_name && (
                         <Tag
                           color="green"
                           style={{
@@ -121,8 +176,20 @@ export function CustomerSubscriptions({
                           Offerta{' '}
                           {record.offer_name === 'OG' ? 'Giugno' : 'Luglio'}
                         </Tag>
-                      </div>
-                    )}
+                      )}
+                      {record.skip_july_option && (
+                        <Tag
+                          color="blue"
+                          style={{
+                            fontSize: '16px',
+                            paddingTop: '5px',
+                            paddingBottom: '5px',
+                          }}
+                        >
+                          Salta Luglio
+                        </Tag>
+                      )}
+                    </div>
                   </div>
                 );
               },
@@ -285,89 +352,44 @@ export function CustomerSubscriptions({
                 />
               )}
             />
-            <addForm.Subscribe selector={(state) => state.values.start}>
-              {(start) =>
+              <div className="col-span-2 flex gap-8">
+              <addForm.AppField
+                name="skip_july_option"
+                children={(field) => <field.SwitchField label="Salta Luglio" />}
+              />
+            </div>
+            <addForm.Subscribe
+              selector={(state) =>
+                [state.values.start, state.values.skip_july_option] as const
+              }
+            >
+              {([start, skipJulyOption]) =>
                 start && (
                   <div className="flex gap-2 items-center col-span-full">
+                    {(['1M', '2M', '3M', '4M', '5M', '6M'] as const).map(
+                      (option) => (
+                        <Button
+                          key={option}
+                          type="dashed"
+                          size="small"
+                          onClick={() => {
+                            addForm.setFieldValue(
+                              'end',
+                              calculateEndDate(start, option, !!skipJulyOption),
+                            );
+                          }}
+                        >
+                          {option}
+                        </Button>
+                      ),
+                    )}
                     <Button
                       type="dashed"
                       size="small"
                       onClick={() => {
                         addForm.setFieldValue(
                           'end',
-                          dayjs(start).add(1, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      1M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        addForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(2, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      2M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        addForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(3, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      3M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        addForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(4, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      4M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        addForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(5, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      5M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        addForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(6, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      6M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        addForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(13, 'month').format('YYYY-MM-DD'),
+                          calculateEndDate(start, '12M+1', !!skipJulyOption),
                         );
                       }}
                     >
@@ -376,46 +398,30 @@ export function CustomerSubscriptions({
                     <Button
                       type="dashed"
                       size="small"
+                      disabled={dayjs(start).month() === 5}
                       onClick={() => {
-                        // up until end of june
-                        const current = dayjs(start);
-
-                        const nextJune = current
-                          .month(5) // June is month 5 (0-indexed)
-                          .year(current.year() + (current.month() >= 5 ? 1 : 0))
-                          .endOf('month');
-
                         addForm.setFieldValue(
                           'end',
-                          nextJune.format('YYYY-MM-DD'),
+                          calculateEndDate(start, 'OG', false),
                         );
-
                         addForm.setFieldValue('offer_name', 'OG');
                       }}
-                      disabled={dayjs(start).month() === 5}
                     >
                       OG
                     </Button>
                     <Button
                       type="dashed"
                       size="small"
+                      disabled={
+                        dayjs(start).month() === 6 || !!skipJulyOption
+                      }
                       onClick={() => {
-                        // up until end of July
-                        const current = dayjs(start);
-
-                        const nextJuly = current
-                          .month(6) // July is month 6 (0-indexed)
-                          .year(current.year() + (current.month() >= 6 ? 1 : 0))
-                          .endOf('month');
-
                         addForm.setFieldValue(
                           'end',
-                          nextJuly.format('YYYY-MM-DD'),
+                          calculateEndDate(start, 'OL', false),
                         );
-
                         addForm.setFieldValue('offer_name', 'OL');
                       }}
-                      disabled={dayjs(start).month() === 6}
                     >
                       OL
                     </Button>
@@ -423,6 +429,7 @@ export function CustomerSubscriptions({
                 )
               }
             </addForm.Subscribe>
+
             <addForm.Subscribe selector={(state) => state.values.offer_name}>
               {(offerName) =>
                 offerName ? (
@@ -449,6 +456,7 @@ export function CustomerSubscriptions({
                 ) : null
               }
             </addForm.Subscribe>
+           
             <addForm.AppField
               name="paid"
               validators={{
@@ -545,89 +553,44 @@ export function CustomerSubscriptions({
                 />
               )}
             </editForm.AppField>
-            <editForm.Subscribe selector={(state) => state.values.start}>
-              {(start) =>
+            <div className="col-span-2 flex gap-8">
+              <editForm.AppField
+                name="skip_july_option"
+                children={(field) => <field.SwitchField label="Salta Luglio" />}
+              />
+            </div>
+            <editForm.Subscribe
+              selector={(state) =>
+                [state.values.start, state.values.skip_july_option] as const
+              }
+            >
+              {([start, skipJulyOption]) =>
                 start && (
                   <div className="flex gap-2 items-center col-span-full">
+                    {(['1M', '2M', '3M', '4M', '5M', '6M'] as const).map(
+                      (option) => (
+                        <Button
+                          key={option}
+                          type="dashed"
+                          size="small"
+                          onClick={() => {
+                            editForm.setFieldValue(
+                              'end',
+                              calculateEndDate(start, option, !!skipJulyOption),
+                            );
+                          }}
+                        >
+                          {option}
+                        </Button>
+                      ),
+                    )}
                     <Button
                       type="dashed"
                       size="small"
                       onClick={() => {
                         editForm.setFieldValue(
                           'end',
-                          dayjs(start).add(1, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      1M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        editForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(2, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      2M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        editForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(3, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      3M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        editForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(4, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      4M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        editForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(5, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      5M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        editForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(6, 'month').format('YYYY-MM-DD'),
-                        );
-                      }}
-                    >
-                      6M
-                    </Button>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      onClick={() => {
-                        editForm.setFieldValue(
-                          'end',
-                          dayjs(start).add(13, 'month').format('YYYY-MM-DD'),
+                          calculateEndDate(start, '12M+1', !!skipJulyOption),
                         );
                       }}
                     >
@@ -636,44 +599,30 @@ export function CustomerSubscriptions({
                     <Button
                       type="dashed"
                       size="small"
+                      disabled={dayjs(start).month() === 5}
                       onClick={() => {
-                        // up until end of june
-                        const current = dayjs(start);
-
-                        const nextJune = current
-                          .month(5) // June is month 5 (0-indexed)
-                          .year(current.year() + (current.month() >= 5 ? 1 : 0))
-                          .endOf('month');
-
                         editForm.setFieldValue(
                           'end',
-                          nextJune.format('YYYY-MM-DD'),
+                          calculateEndDate(start, 'OG', false),
                         );
                         editForm.setFieldValue('offer_name', 'OG');
                       }}
-                      disabled={dayjs(start).month() === 5}
                     >
                       OG
                     </Button>
                     <Button
                       type="dashed"
                       size="small"
+                      disabled={
+                        dayjs(start).month() === 6 || !!skipJulyOption
+                      }
                       onClick={() => {
-                        // up until end of July
-                        const current = dayjs(start);
-
-                        const nextJuly = current
-                          .month(6) // July is month 6 (0-indexed)
-                          .year(current.year() + (current.month() >= 6 ? 1 : 0))
-                          .endOf('month');
-
                         editForm.setFieldValue(
                           'end',
-                          nextJuly.format('YYYY-MM-DD'),
+                          calculateEndDate(start, 'OL', false),
                         );
                         editForm.setFieldValue('offer_name', 'OL');
                       }}
-                      disabled={dayjs(start).month() === 6}
                     >
                       OL
                     </Button>

@@ -14,6 +14,7 @@ pub struct SubscriptionDTO {
     pub paid: Option<f64>,
     pub days: Option<String>,
     pub offer_name: Option<String>,
+    pub skip_july_option: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -26,6 +27,7 @@ pub struct CreateSubscriptionDTO {
     pub paid: Option<f64>,
     pub days: Option<String>,
     pub offer_name: Option<String>,
+    pub skip_july_option: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]
@@ -37,6 +39,7 @@ pub struct EditSubscriptionDTO {
     pub paid: Option<f64>,
     pub days: Option<String>,
     pub offer_name: Option<String>,
+    pub skip_july_option: bool,
 }
 
 #[derive(Serialize, Deserialize, Type)]

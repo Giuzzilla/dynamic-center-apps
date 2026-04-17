@@ -57,6 +57,9 @@ export const CustomersTable = ({
   const [subscriptionDaysFilter, setSubscriptionDaysFilter] = useState<
     ('1' | '2' | '3' | '4' | '5' | '6')[]
   >([]);
+  const [skipJulyFilter, setSkipJulyFilter] = useState<
+    'only' | 'exclude' | null
+  >(null);
 
   const { setCurrentCustomers } = useStore();
 
@@ -249,7 +252,12 @@ export const CustomersTable = ({
                 onChange={(dates) => {
                   if (!dates) {
                     setSubscriptionDates(null);
-                    setSelectedKeys([]);
+                    setSelectedKeys(
+                      subscriptionDaysFilter.length > 0 ||
+                        skipJulyFilter !== null
+                        ? ['filtered']
+                        : [],
+                    );
                     confirm({
                       closeDropdown: false,
                     });
@@ -284,7 +292,38 @@ export const CustomersTable = ({
                 onChange={(value) => {
                   setSubscriptionDaysFilter(value);
                   setSelectedKeys(
-                    value.length > 0 || subscriptionDates ? ['filtered'] : [],
+                    value.length > 0 ||
+                      subscriptionDates ||
+                      skipJulyFilter !== null
+                      ? ['filtered']
+                      : [],
+                  );
+                  confirm({
+                    closeDropdown: false,
+                  });
+                }}
+              />
+            </div>
+            <div>
+              <div>Salta Luglio:</div>
+              <Select
+                className="w-full"
+                size="large"
+                placeholder="Tutti"
+                allowClear
+                value={skipJulyFilter}
+                options={[
+                  { label: 'Solo con Salta Luglio', value: 'only' },
+                  { label: 'Solo senza Salta Luglio', value: 'exclude' },
+                ]}
+                onChange={(value) => {
+                  setSkipJulyFilter(value ?? null);
+                  setSelectedKeys(
+                    value ||
+                      subscriptionDaysFilter.length > 0 ||
+                      subscriptionDates
+                      ? ['filtered']
+                      : [],
                   );
                   confirm({
                     closeDropdown: false,
@@ -300,6 +339,9 @@ export const CustomersTable = ({
           const sub = getSubscription(subscriptions, subscriptionTypeFilter);
 
           if (!sub) return false;
+
+          if (skipJulyFilter === 'only' && !sub.skip_july_option) return false;
+          if (skipJulyFilter === 'exclude' && sub.skip_july_option) return false;
 
           if (subscriptionDaysFilter.length > 0) {
             if (!sub.days) return false;
@@ -363,6 +405,20 @@ export const CustomersTable = ({
                   .join('-')
               : ''
           }`;
+        },
+      },
+      {
+        title: 'Salta Luglio',
+        dataIndex: 'subscriptions',
+        // For export (not visible on table)
+        key: 'skip_july_export',
+        hidden: true,
+        render: (
+          subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
+        ) => {
+          const sub = getSubscription(subscriptions, subscriptionTypeFilter);
+          if (!sub) return '';
+          return sub.skip_july_option ? 'Sì' : 'No';
         },
       },
       {
@@ -611,6 +667,7 @@ export const CustomersTable = ({
       certificateInvalidFor,
       subscriptionDates,
       subscriptionDaysFilter,
+      skipJulyFilter,
       subscriptionTypeFilter,
     ],
   );

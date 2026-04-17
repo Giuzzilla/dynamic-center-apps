@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "UPDATE customers\n        SET\n            medical_certificate_valid_until = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number\n        ",
+  "query": "UPDATE customers\n        SET\n            medical_certificate_valid_until = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number,\n            rules_and_privacy_accepted\n        ",
   "describe": {
     "columns": [
       {
@@ -82,6 +82,11 @@
         "name": "gym_program_number",
         "ordinal": 15,
         "type_info": "Text"
+      },
+      {
+        "name": "rules_and_privacy_accepted",
+        "ordinal": 16,
+        "type_info": "Bool"
       }
     ],
     "parameters": {
@@ -103,8 +108,9 @@
       false,
       true,
       false,
-      true
+      true,
+      false
     ]
   },
-  "hash": "2714fe81c8ad3253752d221982fb17ebd9dc992a817bdec62caaae6882e4633d"
+  "hash": "781d2222db1faaa4e62babc3475a57752558cc4fe911708aef1127e367dc2665"
 }

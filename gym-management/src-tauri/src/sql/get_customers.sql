@@ -24,7 +24,8 @@ SELECT
     subscriptions.price,
     subscriptions.paid,
     subscriptions.days,
-    subscriptions.offer_name
+    subscriptions.offer_name,
+    subscriptions.skip_july_option
 FROM customers
 LEFT JOIN subscriptions ON subscriptions.customer_id = customers.id
 LEFT JOIN subscription_types ON subscriptions.subscription_type_id = subscription_types.id

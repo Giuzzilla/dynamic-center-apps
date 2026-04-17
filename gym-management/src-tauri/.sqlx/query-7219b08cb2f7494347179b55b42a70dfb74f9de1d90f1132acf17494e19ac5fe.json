@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO gadget_customer_association (customer_id, gadget_type_id) VALUES (?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "7219b08cb2f7494347179b55b42a70dfb74f9de1d90f1132acf17494e19ac5fe"
+}
