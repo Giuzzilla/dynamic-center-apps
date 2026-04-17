@@ -1,0 +1,82 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "react",
+    "react-perf",
+    "promise",
+    "typescript",
+    "import",
+    "jsx-a11y",
+    "oxc"
+  ],
+  "ignorePatterns": [
+    "**/scripts/**/*",
+    "src/faClientFetch/**/*",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/richTextEditor/**"
+  ],
+  "jsPlugins": [
+    {
+      "name": "react-hooks-js",
+      "specifier": "eslint-plugin-react-hooks"
+    }
+  ],
+  "rules": {
+    "no-console": [
+      "error",
+      {
+        "allow": ["warn", "error"]
+      }
+    ],
+    "import/no-cycle": "error",
+    "react/exhaustive-deps": "warn",
+    "no-param-reassign": "error",
+    "typescript/no-inferrable-types": "error",
+    "react/self-closing-comp": "error",
+    "default-param-last": "error",
+    "no-else-return": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "react/no-danger": "error",
+    "react/no-array-index-key": "error",
+    "jsx-a11y/prefer-tag-over-role": "warn",
+    "react/no-children-prop": "off",
+    "eslint/no-unused-vars": [
+      "error",
+      {
+        "caughtErrorsIgnorePattern": "^_",
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ],
+    "react-hooks-js/component-hook-factories": "error",
+    "react-hooks-js/config": "error",
+    "react-hooks-js/error-boundaries": "error",
+    "react-hooks-js/gating": "error",
+    "react-hooks-js/globals": "error",
+    "react-hooks-js/immutability": "error",
+    "react-hooks-js/incompatible-library": "warn",
+    "react-hooks-js/preserve-manual-memoization": "error",
+    "react-hooks-js/purity": "error",
+    "react-hooks-js/refs": "warn",
+    "react-hooks-js/set-state-in-effect": "error",
+    "react-hooks-js/set-state-in-render": "error",
+    "react-hooks-js/static-components": "error",
+    "react-hooks-js/unsupported-syntax": "error",
+    "react-hooks-js/use-memo": "error",
+    "react-hooks-js/void-use-memo": "error",
+    "react-hooks-js/automatic-effect-dependencies": "error",
+    "react-hooks-js/capitalized-calls": "error",
+    "react-hooks-js/fbt": "error",
+    "react-hooks-js/fire": "error",
+    "react-hooks-js/hooks": "error",
+    "react-hooks-js/invariant": "error",
+    "react-hooks-js/memoized-effect-dependencies": "error",
+    "react-hooks-js/no-deriving-state-in-effects": "error",
+    "react-hooks-js/rule-suppression": "error",
+    "react-hooks-js/syntax": "error",
+    "react-hooks-js/todo": "warn"
+  }
+}

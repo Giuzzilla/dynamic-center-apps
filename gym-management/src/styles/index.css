@@ -16,8 +16,6 @@ h3 {
 @tailwind components;
 @tailwind utilities;
 
-
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -90,7 +88,6 @@ h3 {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
-
 
 /* 
 .logo.vite:hover {
@@ -274,7 +271,6 @@ button {
     @apply bg-background text-foreground;
   }
 } */
-
 
 @layer base {
   * {
