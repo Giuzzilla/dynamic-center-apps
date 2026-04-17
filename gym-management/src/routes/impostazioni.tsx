@@ -1,4 +1,3 @@
-import '../styles/index.css';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
@@ -6,7 +5,6 @@ import { Button, Modal } from 'antd';
 import { DotIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useAppForm } from '@/hooks/app-form';
-import { queryClient } from '@/main';
 import { customersQueryOptions } from '@/queries/customers';
 import {
   useCreateGadgetType,
@@ -20,11 +18,13 @@ import {
   useEditSubscriptionType,
   useSubscriptionTypes,
 } from '@/queries/subscription_types';
+import { queryClient } from '@/query-client';
 import {
   commands,
   type GadgetTypeDTO,
   type SubscriptionTypeDTO,
 } from '../bindings';
+import '../styles/index.css';
 
 const { confirm } = Modal;
 

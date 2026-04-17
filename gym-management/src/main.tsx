@@ -1,25 +1,18 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import itIT from 'antd/locale/it_IT';
 import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
 import 'dayjs/locale/it';
+import utc from 'dayjs/plugin/utc';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 // Import the generated route tree
+import { queryClient } from './query-client';
 import { routeTree } from './routeTree.gen';
 
 dayjs.locale('it');
 dayjs.extend(utc);
-
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: Number.POSITIVE_INFINITY,
-    },
-  },
-});
 
 // Create a new router instance
 const router = createRouter({

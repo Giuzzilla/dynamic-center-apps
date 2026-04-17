@@ -11,11 +11,9 @@
     "oxc"
   ],
   "ignorePatterns": [
-    "**/scripts/**/*",
-    "src/faClientFetch/**/*",
     "**/node_modules/**",
     "**/dist/**",
-    "**/richTextEditor/**"
+    "src/bindings.ts"
   ],
   "jsPlugins": [
     {

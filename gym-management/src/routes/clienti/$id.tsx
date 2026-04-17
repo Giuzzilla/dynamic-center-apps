@@ -7,12 +7,12 @@ import { CustomerData } from '@/components/customer-data';
 import { CustomerNotes } from '@/components/customer-notes';
 import { CustomerSubscriptions } from '@/components/customer-subscriptions';
 import { useStore } from '@/hooks/use-store';
-import { queryClient } from '@/main';
 import {
   customersQueryOptions,
   notesQueryOptions,
   useCustomer,
 } from '@/queries/customers';
+import { queryClient } from '@/query-client';
 
 export const Route = createFileRoute('/clienti/$id')({
   component: RouteComponent,

@@ -1,4 +1,3 @@
-import '../../styles/index.css';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { Button, Input, Modal, Segmented } from 'antd';
 import { Loader, PlusIcon } from 'lucide-react';
@@ -7,12 +6,13 @@ import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
 import { CustomersTable } from '@/components/customers-table';
 import { useStore } from '@/hooks/use-store';
-import { queryClient } from '@/main';
 import { customersQueryOptions, useCustomers } from '@/queries/customers';
 import {
   subscriptionTypesQueryOptions,
   useSubscriptionTypes,
 } from '@/queries/subscription_types';
+import { queryClient } from '@/query-client';
+import '../../styles/index.css';
 
 export const Route = createFileRoute('/clienti/')({
   component: Clienti,

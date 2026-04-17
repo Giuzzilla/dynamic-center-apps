@@ -169,8 +169,9 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
               {
                 label: 'Indirizzo',
                 children:
-                  `${customer.address}, ${customer.postal_code} - ${customer.city}` ||
-                  'N/A',
+                  customer.address || customer.postal_code || customer.city
+                    ? `${customer.address}, ${customer.postal_code} - ${customer.city}`
+                    : 'N/A',
               },
               {
                 label: 'Cliente dal',
