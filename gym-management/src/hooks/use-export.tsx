@@ -1,12 +1,12 @@
-import type { TableColumnType } from 'antd';
 import { BaseDirectory, exists, mkdir, writeFile } from '@tauri-apps/plugin-fs';
+import type { TableColumnType } from 'antd';
 import { App as AntdApp } from 'antd';
 // @ts-ignore
+import logo from '@/assets/logo.jpg';
 import xlsx from 'better-xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import objectPath from 'object-path';
-import logo from '@/assets/logo.jpg';
 
 export const useExport = <RecordType extends object>({
   columns,
@@ -78,34 +78,27 @@ export const useExport = <RecordType extends object>({
 
     doc.addImage(logoImage, 'png', 15, 10, 26, 10);
 
+    const exportColumns = columns.filter(
+      ({ render, key }) => !(render && !key?.toString().endsWith('_export')),
+    );
+
     autoTable(doc, {
       headStyles: { fontStyle: 'normal' },
       startY: 30,
-      head: [
-        columns
-          .filter(
-            ({ render, key }) =>
-              !(render && !key?.toString().endsWith('_export')),
-          )
-          .map((c) => (c.title as string) || ''),
-      ],
+      bodyStyles: { cellWidth: 'wrap' },
+      head: [exportColumns.map((c) => (c.title as string) || '')],
       body: dataFiltered.map((record) =>
-        columns
-          .filter(
-            ({ render, key }) =>
-              !(render && !key?.toString().endsWith('_export')),
-          )
-          .map(({ render, dataIndex, key }) => {
-            if (render && !key?.toString().endsWith('_export')) return;
-            if (render) {
-              return render(
-                objectPath.get(record, dataIndex as objectPath.Path),
-                record,
-                1,
-              );
-            }
-            return objectPath.get(record, dataIndex as objectPath.Path);
-          }),
+        exportColumns.map(({ render, dataIndex, key }) => {
+          if (render && !key?.toString().endsWith('_export')) return;
+          if (render) {
+            return render(
+              objectPath.get(record, dataIndex as objectPath.Path),
+              record,
+              1,
+            );
+          }
+          return objectPath.get(record, dataIndex as objectPath.Path);
+        }),
       ),
       theme: pdfTheme,
     });

@@ -1,3 +1,9 @@
+import type {
+  CustomerWithSubscriptionsDTO,
+  SubscriptionTypeDTO,
+} from '@/bindings';
+import useExport from '@/hooks/use-export';
+import { useStore } from '@/hooks/use-store';
 import { ArrowRightOutlined, DownOutlined } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
 import {
@@ -12,12 +18,6 @@ import {
 import dayjs from 'dayjs';
 import { Dot } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type {
-  CustomerWithSubscriptionsDTO,
-  SubscriptionTypeDTO,
-} from '@/bindings';
-import useExport from '@/hooks/use-export';
-import { useStore } from '@/hooks/use-store';
 
 function getSubscription(
   subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
@@ -540,7 +540,7 @@ export const CustomersTable = ({
         key: 'medical_certificate_valid_until_export',
         hidden: true,
         render: (date: string | null) => {
-          return date ? dayjs(date).format('DD/MM/YYYY') : 'Nessun certificato';
+          return date ? dayjs(date).format('DD/MM/YYYY') : 'No';
         },
       },
       {
