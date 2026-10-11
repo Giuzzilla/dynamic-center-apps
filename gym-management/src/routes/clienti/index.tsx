@@ -6,7 +6,7 @@ import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
 import { CustomersTable } from '@/components/customers-table';
 import { useStore } from '@/hooks/use-store';
-import { customersQueryOptions, useCustomers } from '@/queries/customers';
+import { preloadCustomers, useCustomers } from '@/queries/customers';
 import {
   subscriptionTypesQueryOptions,
   useSubscriptionTypes,
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/clienti/')({
   component: Clienti,
   loader: async () => {
     await queryClient.ensureQueryData(subscriptionTypesQueryOptions);
-    await queryClient.ensureQueryData(customersQueryOptions);
+    await preloadCustomers();
   },
   validateSearch: (search?: Record<string, unknown>) => {
     const searchText = search?.searchText as string;

@@ -5,7 +5,8 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	greet: () => __TAURI_INVOKE<string>("greet"),
-	customers: () => typedError<CustomerWithSubscriptionsDTO[], string>(__TAURI_INVOKE("customers")),
+	customers: () => typedError<CustomerDTO[], string>(__TAURI_INVOKE("customers")),
+	subscriptions: () => typedError<SubscriptionDTO[], string>(__TAURI_INVOKE("subscriptions")),
 	createCustomer: (customer: CreateCustomerDTO) => typedError<CustomerDTO, string>(__TAURI_INVOKE("create_customer", { customer })),
 	editCustomer: (editCustomerDto: EditCustomerDTO) => typedError<CustomerDTO, string>(__TAURI_INVOKE("edit_customer", { editCustomerDto })),
 	editCustomerMedicalCertificate: (customerId: number, medicalCertificateValidUntil: string | null) => typedError<CustomerDTO, string>(__TAURI_INVOKE("edit_customer_medical_certificate", { customerId, medicalCertificateValidUntil })),
@@ -88,11 +89,6 @@ export type CustomerNoteDTO = {
 	created_at: string,
 };
 
-export type CustomerWithSubscriptionsDTO = {
-	customer: CustomerDTO,
-	subscriptions: SubscriptionDTO[],
-};
-
 export type EditCustomerDTO = {
 	id: number,
 	first_name: string,
@@ -127,6 +123,7 @@ export type GadgetTypeDTO = {
 
 export type SubscriptionDTO = {
 	id: number,
+	customer_id: number,
 	title: string,
 	subscription_type_id: number,
 	start: string | null,

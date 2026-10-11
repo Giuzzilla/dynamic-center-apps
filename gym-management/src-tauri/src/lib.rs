@@ -3,8 +3,6 @@
     windows_subsystem = "windows"
 )]
 
-use itertools::Itertools;
-
 use chrono::NaiveDate;
 use specta_typescript::Typescript;
 use sqlx::sqlite::SqlitePool;
@@ -27,72 +25,74 @@ fn greet() -> String {
 
 #[tauri::command]
 #[specta::specta]
-async fn customers(
-    state: tauri::State<'_, AppState>,
-) -> Result<Vec<dto::CustomerWithSubscriptionsDTO>, String> {
+async fn customers(state: tauri::State<'_, AppState>) -> Result<Vec<dto::CustomerDTO>, String> {
     let db = &state.db;
 
-    let customers = sqlx::query_file!("src/sql/get_customers.sql")
+    let customers = sqlx::query!("SELECT * FROM customers ORDER BY id")
         .fetch_all(db)
         .await
         .map_err(|e| {
             eprintln!("Fallito nel recuperare i clienti: {e}");
             "Fallito nel recuperare i clienti".to_string()
-        })?;
-
-    Ok(customers
+        })?
         .into_iter()
-        .chunk_by(|row| row.id)
-        .into_iter()
-        .map(|(id, group)| {
-            let mut customer_with_subscriptions = group.peekable();
-
-            let first = customer_with_subscriptions
-                .peek()
-                .expect("Group should not be empty");
-
-            let customer = dto::CustomerDTO {
-                id: id as u32,
-                first_name: first.first_name.clone(),
-                last_name: first.last_name.clone(),
-                fiscal_code: first.fiscal_code.clone(),
-                nickname: first.nickname.clone(),
-                email: first.email.clone(),
-                phone_number: first.phone_number.clone(),
-                address: first.address.clone(),
-                postal_code: first.postal_code.clone(),
-                city: first.city.clone(),
-                registered_on: first.registered_on,
-                birth_date: first.birth_date,
-                created_at: first.created_at,
-                medical_certificate_valid_until: first.medical_certificate_valid_until,
-                hidden: first.hidden,
-                gym_program_number: first.gym_program_number.clone(),
-                rules_and_privacy_accepted: first.rules_and_privacy_accepted,
-            };
-
-            let subscriptions = customer_with_subscriptions
-                .filter(|row| row.title.is_some() && row.end.is_some())
-                .map(|row| dto::SubscriptionDTO {
-                    id: row.subscription_id as u32,
-                    title: row.title.expect("Must have title").clone(),
-                    subscription_type_id: row.subscription_type_id as u32,
-                    start: row.start,
-                    end: row.end,
-                    price: row.price,
-                    paid: row.paid,
-                    days: row.days,
-                    offer_name: row.offer_name,
-                    skip_july_option: row.skip_july_option.unwrap_or(false),
-                })
-                .collect();
-
-            dto::CustomerWithSubscriptionsDTO {
-                customer,
-                subscriptions,
-            }
+        .map(|row| dto::CustomerDTO {
+            id: row.id as u32,
+            first_name: row.first_name,
+            last_name: row.last_name,
+            fiscal_code: row.fiscal_code,
+            nickname: row.nickname,
+            email: row.email,
+            phone_number: row.phone_number,
+            address: row.address,
+            postal_code: row.postal_code,
+            city: row.city,
+            registered_on: row.registered_on,
+            birth_date: row.birth_date,
+            created_at: row.created_at,
+            medical_certificate_valid_until: row.medical_certificate_valid_until,
+            hidden: row.hidden,
+            gym_program_number: row.gym_program_number,
+            rules_and_privacy_accepted: row.rules_and_privacy_accepted,
         })
-        .collect())
+        .collect();
+
+    Ok(customers)
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn subscriptions(
+    state: tauri::State<'_, AppState>,
+) -> Result<Vec<dto::SubscriptionDTO>, String> {
+    let db = &state.db;
+
+    let subscriptions = sqlx::query!(
+        "SELECT s.*, st.title FROM subscriptions s INNER JOIN subscription_types st ON st.id = s.subscription_type_id ORDER BY s.id",
+    )
+    .fetch_all(db)
+    .await
+    .map_err(|e| {
+        eprintln!("Fallito nel recuperare gli abbonamenti: {e}");
+        "Fallito nel recuperare gli abbonamenti".to_string()
+    })?
+    .into_iter()
+    .map(|record| dto::SubscriptionDTO {
+        id: record.id as u32,
+        customer_id: record.customer_id as u32,
+        title: record.title,
+        subscription_type_id: record.subscription_type_id as u32,
+        start: record.start,
+        end: record.end,
+        price: record.price,
+        paid: record.paid,
+        days: record.days,
+        offer_name: record.offer_name,
+        skip_july_option: record.skip_july_option,
+    })
+    .collect();
+
+    Ok(subscriptions)
 }
 
 #[tauri::command]
@@ -620,6 +620,7 @@ async fn create_subscription(
         "Fallito nel recuperare l'abbonamento creato".to_string()
     }).map(|record| dto::SubscriptionDTO {
         id: record.id as u32,
+        customer_id: record.customer_id as u32,
         title: record.title,
         subscription_type_id: record.subscription_type_id as u32,
         start: record.start,
@@ -668,6 +669,7 @@ async fn edit_subscription(
         "Fallito nel recuperare l'abbonamento modificato".to_string()
     }).map(|record| dto::SubscriptionDTO {
         id: record.id as u32,
+        customer_id: record.customer_id as u32,
         title: record.title,
         subscription_type_id: record.subscription_type_id as u32,
         start: record.start,
@@ -1002,6 +1004,7 @@ pub fn run() {
     let builder = Builder::<tauri::Wry>::new().commands(collect_commands![
         greet,
         customers,
+        subscriptions,
         // customer,
         create_customer,
         edit_customer,

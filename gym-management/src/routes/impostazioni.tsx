@@ -5,7 +5,10 @@ import { Button, Modal } from 'antd';
 import { DotIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useAppForm } from '@/hooks/app-form';
-import { customersQueryOptions } from '@/queries/customers';
+import {
+  customersQueryKey,
+  subscriptionsQueryKey,
+} from '@/queries/collections';
 import {
   useCreateGadgetType,
   useDeleteGadgetType,
@@ -102,7 +105,8 @@ function Clienti() {
       }
       alert('File PAL.DBF importato con successo!');
 
-      queryClient.invalidateQueries(customersQueryOptions);
+      queryClient.invalidateQueries({ queryKey: customersQueryKey });
+      queryClient.invalidateQueries({ queryKey: subscriptionsQueryKey });
     },
   });
 

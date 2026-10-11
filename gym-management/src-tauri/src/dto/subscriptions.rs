@@ -6,6 +6,7 @@ use sqlx::FromRow;
 #[derive(Serialize, Deserialize, Type, FromRow)]
 pub struct SubscriptionDTO {
     pub id: u32,
+    pub customer_id: u32,
     pub title: String,
     pub subscription_type_id: u32,
     pub start: Option<NaiveDate>,

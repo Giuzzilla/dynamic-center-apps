@@ -47,8 +47,9 @@ export const useCreateSubscriptionType = () => {
       queryClient.invalidateQueries(subscriptionTypesQueryOptions);
       message.success('Tipo di abbonamento creato con successo');
     },
-    onError: () =>
-      message.error('Errore durante la creazione del tipo di abbonamento'),
+    onError: () => {
+      message.error('Errore durante la creazione del tipo di abbonamento');
+    },
   });
 };
 
@@ -70,8 +71,9 @@ export const useEditSubscriptionType = () => {
       queryClient.invalidateQueries(subscriptionTypesQueryOptions);
       message.success('Tipo di abbonamento modificato con successo');
     },
-    onError: () =>
-      message.error('Errore durante la modifica del tipo di abbonamento'),
+    onError: () => {
+      message.error('Errore durante la modifica del tipo di abbonamento');
+    },
   });
 };
 
@@ -93,7 +95,8 @@ export const useDeleteSubscriptionType = () => {
       queryClient.invalidateQueries(subscriptionTypesQueryOptions);
       message.success('Tipo di abbonamento eliminato con successo');
     },
-    onError: () =>
-      message.error("Errore durante l'eliminazione del tipo di abbonamento"),
+    onError: () => {
+      message.error("Errore durante l'eliminazione del tipo di abbonamento");
+    },
   });
 };

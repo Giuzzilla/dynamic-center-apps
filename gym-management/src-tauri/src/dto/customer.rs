@@ -3,8 +3,6 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use sqlx::FromRow;
 
-use super::subscriptions::SubscriptionDTO;
-
 #[derive(Serialize, Deserialize, Type, FromRow)]
 pub struct CustomerNoteDTO {
     pub id: u32,
@@ -65,10 +63,4 @@ pub struct EditCustomerDTO {
     pub city: Option<String>,
     pub birth_date: Option<NaiveDate>,
     pub hidden: bool,
-}
-
-#[derive(Serialize, Deserialize, Type)]
-pub struct CustomerWithSubscriptionsDTO {
-    pub customer: CustomerDTO,
-    pub subscriptions: Vec<SubscriptionDTO>,
 }

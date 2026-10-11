@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { App as AntdApp } from 'antd';
 import { commands, type GadgetTypeDTO } from '@/bindings';
-import { customersQueryOptions } from './customers';
+import { customersQueryKey } from './collections';
 
 const fetchGadgetTypes = async () => {
   const resp = await commands.gadgetTypes();
@@ -58,8 +58,9 @@ export const useCreateGadgetType = () => {
       queryClient.invalidateQueries(gadgetTypesQueryOptions);
       message.success('Tipo di gadget creato con successo');
     },
-    onError: () =>
-      message.error('Errore durante la creazione del tipo di gadget'),
+    onError: () => {
+      message.error('Errore durante la creazione del tipo di gadget');
+    },
   });
 };
 
@@ -81,8 +82,9 @@ export const useEditGadgetType = () => {
       queryClient.invalidateQueries(gadgetTypesQueryOptions);
       message.success('Tipo di gadget modificato con successo');
     },
-    onError: () =>
-      message.error('Errore durante la modifica del tipo di gadget'),
+    onError: () => {
+      message.error('Errore durante la modifica del tipo di gadget');
+    },
   });
 };
 
@@ -104,8 +106,9 @@ export const useDeleteGadgetType = () => {
       queryClient.invalidateQueries(gadgetTypesQueryOptions);
       message.success('Tipo di gadget eliminato con successo');
     },
-    onError: () =>
-      message.error("Errore durante l'eliminazione del tipo di gadget"),
+    onError: () => {
+      message.error("Errore durante l'eliminazione del tipo di gadget");
+    },
   });
 };
 
@@ -138,11 +141,13 @@ export const useAssignGadget = (customer_id: number) => {
       assign: boolean;
     }) => assignGadget({ customer_id, gadget_id: gadget.id, assign }),
     onSuccess: () => {
-      queryClient.invalidateQueries(customersQueryOptions);
+      queryClient.invalidateQueries({ queryKey: customersQueryKey });
       queryClient.invalidateQueries(customerGadgetsQueryOptions(customer_id));
 
       message.success('Gadget assegnato con successo');
     },
-    onError: () => message.error("Errore durante l'assegnazione del gadget"),
+    onError: () => {
+      message.error("Errore durante l'assegnazione del gadget");
+    },
   });
 };

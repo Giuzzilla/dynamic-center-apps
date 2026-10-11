@@ -2,14 +2,11 @@ import { CloseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Empty, Modal, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
-import type {
-  CreateSubscriptionDTO,
-  CustomerWithSubscriptionsDTO,
-  EditSubscriptionDTO,
-} from '@/bindings';
+import type { CreateSubscriptionDTO, EditSubscriptionDTO } from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
 import {
   useCreateSubscription,
+  type CustomerWithSubscriptions,
   useDeleteSubscription,
   useEditSubscription,
 } from '@/queries/customers';
@@ -82,7 +79,7 @@ const calculateEndDate = (
 export function CustomerSubscriptions({
   customer,
   subscriptions,
-}: CustomerWithSubscriptionsDTO) {
+}: CustomerWithSubscriptions) {
   const [addingSubscription, setAddingSubscription] = useState(false);
 
   const [editingSubscription, setEditingSubscription] = useState<number | null>(
@@ -95,10 +92,8 @@ export function CustomerSubscriptions({
   const { data: subscriptionTypes } = useSubscriptionTypes();
 
   const { mutateAsync: createSubscription } = useCreateSubscription();
-  const { mutateAsync: editSubscription } = useEditSubscription(customer.id);
-  const { mutateAsync: deleteSubscription } = useDeleteSubscription(
-    customer.id,
-  );
+  const { mutateAsync: editSubscription } = useEditSubscription();
+  const { mutateAsync: deleteSubscription } = useDeleteSubscription();
 
   const addForm = useAppForm({
     defaultValues: {

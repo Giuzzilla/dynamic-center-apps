@@ -1,9 +1,5 @@
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { eq, toArray, useLiveQuery } from '@tanstack/react-db';
+import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import {
   BaseDirectory,
   copyFile,
@@ -20,484 +16,258 @@ import {
   commands,
   type EditCustomerDTO,
   type EditSubscriptionDTO,
+  type SubscriptionDTO,
 } from '@/bindings';
+import { queryClient } from '@/query-client';
+import {
+  customersCollection,
+  notesCollection,
+  subscriptionsCollection,
+  unwrap,
+} from './collections';
 
-async function fetchNotes(customerId: number) {
-  const usersMsg = await commands.customerNotes(customerId);
-  if (usersMsg.status === 'error') {
-    throw new Error(usersMsg.error);
-  }
-  return usersMsg.data;
-}
+export type CustomerWithSubscriptions = {
+  customer: CustomerDTO;
+  subscriptions: SubscriptionDTO[];
+};
 
-export const notesQueryOptions = (customerId: number) =>
-  queryOptions({
-    queryFn: () => fetchNotes(customerId),
-    queryKey: ['customerNotes', customerId],
+export const useNotes = (customerId: number) => {
+  const { data, isLoading } = useLiveQuery({
+    query: (q) =>
+      q
+        .from({ note: notesCollection(customerId) })
+        .orderBy(({ note }) => note.created_at, 'desc')
+        .orderBy(({ note }) => note.id, 'desc'),
   });
 
-export const useNotes = (customerId: number) =>
-  useQuery(notesQueryOptions(customerId));
-
-async function createNote(customerId: number, note: string) {
-  const response = await commands.createNote(customerId, note);
-  if (response.status === 'error') {
-    alert(response.error);
-    throw new Error(response.error);
-  }
-  return response.data;
-}
+  return { data, isPending: isLoading };
+};
 
 export const useCreateNote = (customerId: number) => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: ({ note }: { note: string }) => createNote(customerId, note),
-    onSuccess: (note) => {
-      queryClient.setQueryData(
-        notesQueryOptions(customerId).queryKey,
-        (oldNotes) => [note, ...(oldNotes || [])],
-      );
+    mutationFn: async ({ note }: { note: string }) => {
+      const response = await commands.createNote(customerId, note);
+      if (response.status === 'error') {
+        alert(response.error);
+        throw new Error(response.error);
+      }
+      notesCollection(customerId).utils.writeInsert(response.data);
+    },
+    onSuccess: () => {
       message.success('Nota aggiunta con successo!');
     },
-    onError: (error) => message.error(error.message),
+    onError: (error) => {
+      message.error(error.message);
+    },
   });
 };
-
-async function editNote(noteId: number, note: string) {
-  const response = await commands.editNote(noteId, note);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
 
 export const useEditNote = (customerId: number) => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: ({ noteId, note }: { noteId: number; note: string }) =>
-      editNote(noteId, note),
-    onSuccess: async (note) => {
-      queryClient.setQueryData(
-        notesQueryOptions(customerId).queryKey,
-        (oldNotes) => {
-          if (!oldNotes) {
-            queryClient.invalidateQueries(notesQueryOptions(customerId));
-            return;
-          }
-          const index = oldNotes.findIndex((n) => n.id === note.id);
-          if (index === -1) return oldNotes;
-          const newNotes = [...oldNotes];
-          newNotes[index] = note;
-          return newNotes;
-        },
-      );
+    mutationFn: async ({ noteId, note }: { noteId: number; note: string }) =>
+      notesCollection(customerId).utils.writeUpdate(
+        await unwrap(commands.editNote(noteId, note)),
+      ),
+    onSuccess: () => {
       message.success('Nota modificata con successo!');
     },
-    onError: (error) => message.error(error.message),
+    onError: (error) => {
+      message.error(error.message);
+    },
   });
 };
 
-async function deleteNote(noteId: number) {
-  const response = await commands.deleteNote(noteId);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
-
 export const useDeleteNote = (customerId: number) => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: (noteId: number) => deleteNote(noteId),
-    onSuccess: (_, noteId) => {
-      queryClient.setQueryData(
-        notesQueryOptions(customerId).queryKey,
-        (oldNotes) => {
-          if (!oldNotes) {
-            queryClient.invalidateQueries(notesQueryOptions(customerId));
-            return;
-          }
-          return oldNotes.filter((note) => note.id !== noteId);
-        },
-      );
+    mutationFn: async (noteId: number) => {
+      await unwrap(commands.deleteNote(noteId));
+      notesCollection(customerId).utils.writeDelete(noteId);
+    },
+    onSuccess: () => {
       message.success('Nota eliminata con successo');
     },
   });
 };
 
-async function createSubscription(req: CreateSubscriptionDTO) {
-  const response = await commands.createSubscription(req);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
-
 export const useCreateSubscription = () => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: (req: CreateSubscriptionDTO) => createSubscription(req),
-    onSuccess: (newSuscription, { customer_id }) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          const idx = (oldCustomers || []).findIndex(
-            ({ customer }) => customer.id === customer_id,
-          );
-          if (idx === -1) return oldCustomers;
-
-          const newCustomers = [...(oldCustomers || [])];
-          newCustomers[idx] = {
-            customer: newCustomers[idx].customer,
-            subscriptions: [...newCustomers[idx].subscriptions, newSuscription],
-          };
-
-          return newCustomers;
-        },
-      );
+    mutationFn: async (req: CreateSubscriptionDTO) =>
+      subscriptionsCollection.utils.writeInsert(
+        await unwrap(commands.createSubscription(req)),
+      ),
+    onSuccess: () => {
       message.success('Abbonamento aggiunto con successo!');
     },
   });
 };
 
-async function editSubscription(req: EditSubscriptionDTO) {
-  const response = await commands.editSubscription(req);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
-
-export const useEditSubscription = (customerId: number) => {
-  const queryClient = useQueryClient();
+export const useEditSubscription = () => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: (req: EditSubscriptionDTO) => editSubscription(req),
-    onSuccess: async (editedSubscriptions) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          const idx = (oldCustomers || []).findIndex(
-            ({ customer }) => customer.id === customerId,
-          );
-          if (idx === -1) return oldCustomers;
-
-          const newCustomers = [...(oldCustomers || [])];
-          const newSubscriptions = newCustomers[idx].subscriptions.map((sub) =>
-            sub.id === editedSubscriptions.id ? editedSubscriptions : sub,
-          );
-          newCustomers[idx] = {
-            customer: newCustomers[idx].customer,
-            subscriptions: newSubscriptions,
-          };
-
-          return newCustomers;
-        },
-      );
+    mutationFn: async (req: EditSubscriptionDTO) =>
+      subscriptionsCollection.utils.writeUpdate(
+        await unwrap(commands.editSubscription(req)),
+      ),
+    onSuccess: () => {
       message.success('Abbonamento modificato con successo!');
     },
   });
 };
 
-async function deleteSubscription(subscriptionId: number) {
-  const response = await commands.deleteSubscription(subscriptionId);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
-
-export const useDeleteSubscription = (customer_id: number) => {
-  const queryClient = useQueryClient();
+export const useDeleteSubscription = () => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: (subscriptionId: number) => deleteSubscription(subscriptionId),
-    onSuccess: async (_, subscriptionId) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          const idx = (oldCustomers || []).findIndex(
-            ({ customer }) => customer.id === customer_id,
-          );
-          if (idx === -1) return oldCustomers;
-          const newCustomers = [...(oldCustomers || [])];
-          newCustomers[idx] = {
-            customer: newCustomers[idx].customer,
-            subscriptions: newCustomers[idx].subscriptions.filter(
-              (sub) => sub.id !== subscriptionId,
-            ),
-          };
-          return newCustomers;
-        },
-      );
-
+    mutationFn: async (subscriptionId: number) => {
+      await unwrap(commands.deleteSubscription(subscriptionId));
+      subscriptionsCollection.utils.writeDelete(subscriptionId);
+    },
+    onSuccess: () => {
       message.success('Abbonamento eliminato con successo');
     },
   });
 };
 
-async function fetchCustomers() {
-  const customersMsg = await commands.customers();
-  if (customersMsg.status === 'error') {
-    throw new Error(customersMsg.error);
-  }
-  return customersMsg.data;
-}
+export const preloadCustomers = () =>
+  Promise.all([
+    customersCollection.preload(),
+    subscriptionsCollection.preload(),
+  ]);
 
-export const customersQueryOptions = queryOptions({
-  queryFn: fetchCustomers,
-  queryKey: ['customers'],
-});
+export const useCustomers = () => {
+  const { data, isLoading, isError } = useLiveQuery({
+    query: (q) =>
+      q
+        .from({ customer: customersCollection })
+        .orderBy(({ customer }) => customer.id, 'asc')
+        .select(({ customer }) => ({
+          customer,
+          subscriptions: toArray(
+            q
+              .from({ subscription: subscriptionsCollection })
+              .where(({ subscription }) =>
+                eq(subscription.customer_id, customer.id),
+              )
+              .orderBy(({ subscription }) => subscription.id, 'asc'),
+          ),
+        })),
+  });
 
-export const useCustomers = () => useQuery(customersQueryOptions);
+  return {
+    data: isLoading ? undefined : data,
+    isPending: isLoading,
+    isError,
+  };
+};
 
 export const useCustomer = (id: number) => {
   const { data: customers, isPending, isError } = useCustomers();
 
   return {
-    data: (customers || []).find(({ customer }) => customer.id === id) || null,
+    data: customers?.find(({ customer }) => customer.id === id) ?? null,
     isPending,
     isError,
   };
 };
 
-async function createCustomer(req: CreateCustomerDTO) {
-  const response = await commands.createCustomer(req);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
-
 export const useCreateCustomer = () => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: createCustomer,
-    onSuccess: async (customer) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          if (oldCustomers === undefined) return undefined;
-
-          return [...oldCustomers, { customer, subscriptions: [] }];
-        },
-      );
+    mutationFn: async (req: CreateCustomerDTO) => {
+      const customer = await unwrap(commands.createCustomer(req));
+      customersCollection.utils.writeInsert(customer);
+      return customer;
+    },
+    onSuccess: () => {
       message.success('Utente creato con successo!');
     },
-    onError: () => message.error('Errore durante la creazione del cliente'),
+    onError: () => {
+      message.error('Errore durante la creazione del cliente');
+    },
   });
 };
 
-async function editCustomer(req: EditCustomerDTO) {
-  const response = await commands.editCustomer(req);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
-
-export const useEditCustomer = () => {
-  const queryClient = useQueryClient();
+const useCustomerUpdate = <TVariables>(
+  update: (variables: TVariables) => ReturnType<typeof commands.editCustomer>,
+) => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: editCustomer,
-    onSuccess: async (customer) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          if (oldCustomers === undefined) return undefined;
-
-          return oldCustomers.map((data) =>
-            data.customer.id === customer.id
-              ? { customer, subscriptions: data.subscriptions }
-              : data,
-          );
-        },
-      );
+    mutationFn: async (variables: TVariables) => {
+      const customer = await unwrap(update(variables));
+      customersCollection.utils.writeUpdate(customer);
+      return customer;
+    },
+    onSuccess: () => {
       message.success('Utente modificato con successo!');
     },
-    onError: () => message.error('Errore durante la modifica del cliente'),
+    onError: () => {
+      message.error('Errore durante la modifica del cliente');
+    },
   });
 };
 
-async function editCustomerMedicalCertificate(
-  customer_id: number,
-  medical_certificate_valid_until: string | null,
-) {
-  const response = await commands.editCustomerMedicalCertificate(
-    customer_id,
-    medical_certificate_valid_until,
-  );
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
+export const useEditCustomer = () =>
+  useCustomerUpdate((req: EditCustomerDTO) => commands.editCustomer(req));
 
-export const useEditCustomerMedicalCertificate = (customer_id: number) => {
-  const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
-
-  return useMutation({
-    mutationFn: ({
+export const useEditCustomerMedicalCertificate = (customer_id: number) =>
+  useCustomerUpdate(
+    ({
       medical_certificate_valid_until,
     }: {
       medical_certificate_valid_until: string | null;
     }) =>
-      editCustomerMedicalCertificate(
+      commands.editCustomerMedicalCertificate(
         customer_id,
         medical_certificate_valid_until,
       ),
-    onSuccess: async (customer) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          if (oldCustomers === undefined) return undefined;
-
-          return oldCustomers.map((data) =>
-            data.customer.id === customer.id
-              ? { customer, subscriptions: data.subscriptions }
-              : data,
-          );
-        },
-      );
-      message.success('Utente modificato con successo!');
-    },
-    onError: () => message.error('Errore durante la modifica del cliente'),
-  });
-};
-
-async function editCustomerGymProgramNumber(
-  customer_id: number,
-  gym_program_number: string | null,
-) {
-  const response = await commands.editCustomerGymProgramNumber(
-    customer_id,
-    gym_program_number,
   );
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
 
-export const useEditCustomerGymProgramNumber = (customer_id: number) => {
-  const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
-
-  return useMutation({
-    mutationFn: ({
-      gym_program_number,
-    }: {
-      gym_program_number: string | null;
-    }) => editCustomerGymProgramNumber(customer_id, gym_program_number),
-    onSuccess: async (customer) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          if (oldCustomers === undefined) return undefined;
-
-          return oldCustomers.map((data) =>
-            data.customer.id === customer.id
-              ? { customer, subscriptions: data.subscriptions }
-              : data,
-          );
-        },
-      );
-      message.success('Utente modificato con successo!');
-    },
-    onError: () => message.error('Errore durante la modifica del cliente'),
-  });
-};
-
-async function editCustomerRulesAndPrivacyAccepted(
-  customer_id: number,
-  rules_and_privacy_accepted: boolean,
-) {
-  const response = await commands.editCustomerRulesAndPrivacyAccepted(
-    customer_id,
-    rules_and_privacy_accepted,
+export const useEditCustomerGymProgramNumber = (customer_id: number) =>
+  useCustomerUpdate(
+    ({ gym_program_number }: { gym_program_number: string | null }) =>
+      commands.editCustomerGymProgramNumber(customer_id, gym_program_number),
   );
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
 
-export const useEditCustomerRulesAndPrivacy = (customer_id: number) => {
-  const queryClient = useQueryClient();
-  const { message } = AntdApp.useApp();
-
-  return useMutation({
-    mutationFn: ({
-      rules_and_privacy_accepted,
-    }: {
-      rules_and_privacy_accepted: boolean;
-    }) =>
-      editCustomerRulesAndPrivacyAccepted(
+export const useEditCustomerRulesAndPrivacy = (customer_id: number) =>
+  useCustomerUpdate(
+    ({ rules_and_privacy_accepted }: { rules_and_privacy_accepted: boolean }) =>
+      commands.editCustomerRulesAndPrivacyAccepted(
         customer_id,
         rules_and_privacy_accepted,
       ),
-    onSuccess: async (customer) => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          if (oldCustomers === undefined) return undefined;
-
-          return oldCustomers.map((data) =>
-            data.customer.id === customer.id
-              ? { customer, subscriptions: data.subscriptions }
-              : data,
-          );
-        },
-      );
-      message.success('Utente modificato con successo!');
-    },
-    onError: () => message.error('Errore durante la modifica del cliente'),
-  });
-};
-
-async function deleteCustomer(customer_id: number) {
-  const response = await commands.deleteCustomer(customer_id);
-  if (response.status === 'error') {
-    throw new Error(response.error);
-  }
-  return response.data;
-}
+  );
 
 export const useDeleteCustomer = (customer_id: number) => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: () => deleteCustomer(customer_id),
-    onSuccess: () => {
-      queryClient.setQueryData(
-        customersQueryOptions.queryKey,
-        (oldCustomers) => {
-          if (oldCustomers === undefined) return undefined;
-
-          return oldCustomers.filter(
-            (data) => data.customer.id !== customer_id,
-          );
-        },
+    mutationFn: async () => {
+      await unwrap(commands.deleteCustomer(customer_id));
+      // The database cascades the delete to the customer's subscriptions
+      subscriptionsCollection.utils.writeDelete(
+        subscriptionsCollection.toArray
+          .filter((subscription) => subscription.customer_id === customer_id)
+          .map((subscription) => subscription.id),
       );
+      customersCollection.utils.writeDelete(customer_id);
+    },
+    onSuccess: () => {
       message.success('Utente eliminato con successo!');
     },
-    onError: () => message.error("Errore durante l'eliminazione del cliente"),
+    onError: () => {
+      message.error("Errore durante l'eliminazione del cliente");
+    },
   });
 };
 
@@ -529,7 +299,6 @@ export const useCustomerImage = (customer: CustomerDTO) =>
   useQuery(customerImageOptions(customer));
 
 export const useEditCustomerImage = (customer: CustomerDTO) => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
@@ -553,13 +322,12 @@ export const useEditCustomerImage = (customer: CustomerDTO) => {
 
       await queryClient.invalidateQueries(customerImageOptions(customer));
 
-      await message.success('Immagine caricata con successo!');
+      message.success('Immagine caricata con successo!');
     },
   });
 };
 
 export const useRemoveCustomerImage = (customer: CustomerDTO) => {
-  const queryClient = useQueryClient();
   const { message } = AntdApp.useApp();
 
   return useMutation({
@@ -580,7 +348,7 @@ export const useRemoveCustomerImage = (customer: CustomerDTO) => {
 
       queryClient.removeQueries(customerImageOptions(customer));
 
-      await message.success('Immagine rimossa con successo!');
+      message.success('Immagine rimossa con successo!');
     },
   });
 };

@@ -1,15 +1,15 @@
 import { create } from 'zustand';
-import type { CustomerWithSubscriptionsDTO } from '@/bindings';
+import type { CustomerWithSubscriptions } from '@/queries/customers';
 
 export const useStore = create<{
   showHidden: boolean;
   setShowHidden: (show: boolean) => void;
-  currentCustomers: CustomerWithSubscriptionsDTO[];
-  setCurrentCustomers: (customers: CustomerWithSubscriptionsDTO[]) => void;
+  currentCustomers: CustomerWithSubscriptions[];
+  setCurrentCustomers: (customers: CustomerWithSubscriptions[]) => void;
 }>((set) => ({
   showHidden: false,
   setShowHidden: (show: boolean) => set({ showHidden: show }),
   currentCustomers: [],
-  setCurrentCustomers: (customers: CustomerWithSubscriptionsDTO[]) =>
+  setCurrentCustomers: (customers: CustomerWithSubscriptions[]) =>
     set({ currentCustomers: customers }),
 }));

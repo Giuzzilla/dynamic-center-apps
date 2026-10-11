@@ -12,15 +12,13 @@ import {
 import dayjs from 'dayjs';
 import { Dot } from 'lucide-react';
 import { useState } from 'react';
-import type {
-  CustomerWithSubscriptionsDTO,
-  SubscriptionTypeDTO,
-} from '@/bindings';
+import type { SubscriptionTypeDTO } from '@/bindings';
+import type { CustomerWithSubscriptions } from '@/queries/customers';
 import useExport from '@/hooks/use-export';
 import { useStore } from '@/hooks/use-store';
 
 function getSubscription(
-  subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
+  subscriptions: CustomerWithSubscriptions['subscriptions'],
   subscriptionTypeFilter: SubscriptionTypeDTO | null,
 ) {
   if (!subscriptions || subscriptions.length <= 0 || !subscriptionTypeFilter)
@@ -41,7 +39,7 @@ export const CustomersTable = ({
   customers,
   subscriptionTypeFilter,
 }: {
-  customers: CustomerWithSubscriptionsDTO[];
+  customers: CustomerWithSubscriptions[];
   subscriptionTypeFilter: SubscriptionTypeDTO | null;
 }) => {
   const [certificateDates, setCertificateDates] = useState<
@@ -63,7 +61,7 @@ export const CustomersTable = ({
 
   const { setCurrentCustomers } = useStore();
 
-  const columns: TableColumnsType<CustomerWithSubscriptionsDTO> = [
+  const columns: TableColumnsType<CustomerWithSubscriptions> = [
     {
       title: 'Cognome',
       dataIndex: ['customer', 'last_name'],
@@ -91,7 +89,7 @@ export const CustomersTable = ({
     {
       title: 'Stato',
       key: 'status',
-      render: (_: unknown, record: CustomerWithSubscriptionsDTO) => {
+      render: (_: unknown, record: CustomerWithSubscriptions) => {
         const { subscriptions } = record;
 
         const isActive =
@@ -149,7 +147,7 @@ export const CustomersTable = ({
       // For export (not visible on table)
       key: 'status_export',
       hidden: true,
-      render: (_: unknown, record: CustomerWithSubscriptionsDTO) => {
+      render: (_: unknown, record: CustomerWithSubscriptions) => {
         const { subscriptions } = record;
 
         const isActive =
@@ -170,9 +168,7 @@ export const CustomersTable = ({
       dataIndex: 'subscriptions',
       key: 'subscriptions',
       hidden: subscriptionTypeFilter === null,
-      render: (
-        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
-      ) => {
+      render: (subscriptions: CustomerWithSubscriptions['subscriptions']) => {
         const sub = getSubscription(subscriptions, subscriptionTypeFilter);
         if (!sub) {
           return <span>Nessun abbonamento</span>;
@@ -364,9 +360,7 @@ export const CustomersTable = ({
       // For export (not visible on table)
       key: 'subscriptions_export',
       hidden: true,
-      render: (
-        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
-      ) => {
+      render: (subscriptions: CustomerWithSubscriptions['subscriptions']) => {
         const sub = getSubscription(subscriptions, subscriptionTypeFilter);
 
         if (!sub) {
@@ -401,9 +395,7 @@ export const CustomersTable = ({
       // For export (not visible on table)
       key: 'skip_july_export',
       hidden: true,
-      render: (
-        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
-      ) => {
+      render: (subscriptions: CustomerWithSubscriptions['subscriptions']) => {
         const sub = getSubscription(subscriptions, subscriptionTypeFilter);
         if (!sub) return '';
         return sub.skip_july_option ? 'Sì' : 'No';
@@ -536,9 +528,7 @@ export const CustomersTable = ({
       dataIndex: 'subscriptions',
       key: 'payment',
       hidden: subscriptionTypeFilter === null,
-      render: (
-        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
-      ) => {
+      render: (subscriptions: CustomerWithSubscriptions['subscriptions']) => {
         const sub = getSubscription(subscriptions, subscriptionTypeFilter);
         if (!sub) {
           return '/';
@@ -594,9 +584,7 @@ export const CustomersTable = ({
       dataIndex: 'subscriptions',
       key: 'payment_export',
       hidden: true,
-      render: (
-        subscriptions: CustomerWithSubscriptionsDTO['subscriptions'],
-      ) => {
+      render: (subscriptions: CustomerWithSubscriptions['subscriptions']) => {
         const sub = getSubscription(subscriptions, subscriptionTypeFilter);
         if (!sub) {
           return '/';
@@ -638,7 +626,7 @@ export const CustomersTable = ({
     {
       title: 'Azioni',
       key: 'action',
-      render: (_: unknown, record: CustomerWithSubscriptionsDTO) => {
+      render: (_: unknown, record: CustomerWithSubscriptions) => {
         const { customer } = record;
         return (
           <Link to={'/clienti/$id'} params={{ id: customer.id.toString() }}>
@@ -652,7 +640,7 @@ export const CustomersTable = ({
   ];
 
   const [filteredCustomers, setFilteredCustomers] = useState<
-    readonly CustomerWithSubscriptionsDTO[]
+    readonly CustomerWithSubscriptions[]
   >([]);
 
   const { onExcelPrint, onPdfPrint } = useExport({

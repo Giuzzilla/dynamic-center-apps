@@ -6,20 +6,18 @@ import { CustomerData } from '@/components/customer-data';
 import { CustomerNotes } from '@/components/customer-notes';
 import { CustomerSubscriptions } from '@/components/customer-subscriptions';
 import { useStore } from '@/hooks/use-store';
-import {
-  customersQueryOptions,
-  notesQueryOptions,
-  useCustomer,
-} from '@/queries/customers';
-import { queryClient } from '@/query-client';
+import { notesCollection } from '@/queries/collections';
+import { preloadCustomers, useCustomer } from '@/queries/customers';
 
 export const Route = createFileRoute('/clienti/$id')({
   component: RouteComponent,
   loader: async ({ params }) => {
     const customerId = params.id;
 
-    await queryClient.ensureQueryData(customersQueryOptions);
-    await queryClient.ensureQueryData(notesQueryOptions(Number(customerId)));
+    await Promise.all([
+      preloadCustomers(),
+      notesCollection(Number(customerId)).preload(),
+    ]);
   },
 });
 
