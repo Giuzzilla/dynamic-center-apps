@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { Button, Input, Modal, Segmented } from 'antd';
 import { Loader, PlusIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
 import { CustomersTable } from '@/components/customers-table';
@@ -50,9 +50,8 @@ export default function Clienti() {
     subscriptionType: subTypes ? subTypes[0].id : 1,
   });
 
-  const customers = useMemo(() => {
-    if (!allCustomers) return [];
-    return allCustomers.filter(({ customer, subscriptions }) => {
+  const customers = (allCustomers ?? []).filter(
+    ({ customer, subscriptions }) => {
       const { text, subscriptionType } = filter;
 
       const otherConditions =
@@ -76,8 +75,8 @@ export default function Clienti() {
           .map((sub) => sub.subscription_type_id)
           .includes(subscriptionType) && otherConditions
       );
-    });
-  }, [allCustomers, filter, showHidden]);
+    },
+  );
 
   if (isPending || isPendingSubTypes) {
     return <Loader />;

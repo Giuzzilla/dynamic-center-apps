@@ -2,7 +2,6 @@ import { ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Button } from 'antd';
 import { Loader } from 'lucide-react';
-import { useMemo } from 'react';
 import { CustomerData } from '@/components/customer-data';
 import { CustomerNotes } from '@/components/customer-notes';
 import { CustomerSubscriptions } from '@/components/customer-subscriptions';
@@ -31,7 +30,7 @@ function RouteComponent() {
 
   const { currentCustomers } = useStore();
 
-  const [previousCustomerId, nextCustomerId] = useMemo(() => {
+  const [previousCustomerId, nextCustomerId] = (() => {
     const currentIndex = currentCustomers.findIndex(
       ({ customer }) => customer.id === Number(customerId),
     );
@@ -52,7 +51,7 @@ function RouteComponent() {
         : previousCustomerId,
       nextCustomerId === Number(customerId) ? undefined : nextCustomerId,
     ];
-  }, [currentCustomers, customerId]);
+  })();
 
   if (isPending) {
     return <Loader />;

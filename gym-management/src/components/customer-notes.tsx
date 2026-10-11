@@ -2,7 +2,7 @@ import { DeleteOutlined } from '@ant-design/icons';
 import { Button, Card, Empty, Modal, Pagination, Popover, Spin } from 'antd';
 import dayjs from 'dayjs';
 import { CalendarDaysIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
 import {
@@ -31,19 +31,13 @@ export function CustomerNotes({ customer }: { customer: CustomerDTO }) {
     page,
     Math.max(1, Math.ceil(totalNotes / NOTES_PAGE_SIZE)),
   );
-  const pageNotes = useMemo(
-    () =>
-      notes?.slice(
-        (currentPage - 1) * NOTES_PAGE_SIZE,
-        currentPage * NOTES_PAGE_SIZE,
-      ) ?? [],
-    [currentPage, notes],
-  );
+  const pageNotes =
+    notes?.slice(
+      (currentPage - 1) * NOTES_PAGE_SIZE,
+      currentPage * NOTES_PAGE_SIZE,
+    ) ?? [];
 
-  const editingNoteData = useMemo(
-    () => notes?.find((note) => note.id === editingNote),
-    [editingNote, notes],
-  );
+  const editingNoteData = notes?.find((note) => note.id === editingNote);
 
   const addForm = useAppForm({
     defaultValues: {

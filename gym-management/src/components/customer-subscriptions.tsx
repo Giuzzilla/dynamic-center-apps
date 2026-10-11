@@ -1,3 +1,7 @@
+import { CloseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { Button, Checkbox, Empty, Modal, Table, Tag } from 'antd';
+import dayjs from 'dayjs';
+import { useState } from 'react';
 import type {
   CreateSubscriptionDTO,
   CustomerWithSubscriptionsDTO,
@@ -10,10 +14,6 @@ import {
   useEditSubscription,
 } from '@/queries/customers';
 import { useSubscriptionTypes } from '@/queries/subscription_types';
-import { CloseOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Empty, Modal, Table, Tag } from 'antd';
-import dayjs from 'dayjs';
-import { useMemo, useState } from 'react';
 
 const { confirm } = Modal;
 
@@ -88,9 +88,8 @@ export function CustomerSubscriptions({
   const [editingSubscription, setEditingSubscription] = useState<number | null>(
     null,
   );
-  const editingSubscriptionData = useMemo(
-    () => subscriptions.find((sub) => sub.id === editingSubscription),
-    [editingSubscription, subscriptions],
+  const editingSubscriptionData = subscriptions.find(
+    (sub) => sub.id === editingSubscription,
   );
 
   const { data: subscriptionTypes } = useSubscriptionTypes();
@@ -352,7 +351,7 @@ export function CustomerSubscriptions({
                 />
               )}
             />
-              <div className="col-span-2 flex gap-8">
+            <div className="col-span-2 flex gap-8">
               <addForm.AppField
                 name="skip_july_option"
                 children={(field) => <field.SwitchField label="Salta Luglio" />}
@@ -412,9 +411,7 @@ export function CustomerSubscriptions({
                     <Button
                       type="dashed"
                       size="small"
-                      disabled={
-                        dayjs(start).month() === 6 || !!skipJulyOption
-                      }
+                      disabled={dayjs(start).month() === 6 || !!skipJulyOption}
                       onClick={() => {
                         addForm.setFieldValue(
                           'end',
@@ -456,7 +453,7 @@ export function CustomerSubscriptions({
                 ) : null
               }
             </addForm.Subscribe>
-           
+
             <addForm.AppField
               name="paid"
               validators={{
@@ -613,9 +610,7 @@ export function CustomerSubscriptions({
                     <Button
                       type="dashed"
                       size="small"
-                      disabled={
-                        dayjs(start).month() === 6 || !!skipJulyOption
-                      }
+                      disabled={dayjs(start).month() === 6 || !!skipJulyOption}
                       onClick={() => {
                         editForm.setFieldValue(
                           'end',

@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-router';
 import '../styles/index.css';
 import { Layout } from 'antd';
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import { AppSidebar } from '@/components/app-sidebar';
 import { useStore } from '@/hooks/use-store';
 
@@ -21,8 +21,10 @@ export const Route = createRootRoute({
 
     // const [countdown, setCountdown] = useState(COUNTDOWN);
 
-    const keydownHandler = useCallback(
-      (event: KeyboardEvent) => {
+    // const resetCountdown = useCallback(() => setCountdown(COUNTDOWN), []);
+
+    useEffect(() => {
+      const keydownHandler = (event: KeyboardEvent) => {
         if (['k', 'K'].includes(event.key) && event.ctrlKey) {
           event.preventDefault();
           setShowHidden(!showHidden);
@@ -34,13 +36,8 @@ export const Route = createRootRoute({
             to: '/clienti',
           });
         }
-      },
-      [router, showHidden, setShowHidden],
-    );
+      };
 
-    // const resetCountdown = useCallback(() => setCountdown(COUNTDOWN), []);
-
-    useEffect(() => {
       document.addEventListener('keydown', keydownHandler);
       // document.addEventListener('keydown', resetCountdown);
       // document.addEventListener('click', resetCountdown);
@@ -48,7 +45,7 @@ export const Route = createRootRoute({
       return () => {
         document.removeEventListener('keydown', keydownHandler);
       };
-    }, [keydownHandler]); //  [hideOnKeydown, resetCountdown]);
+    }, [router, showHidden, setShowHidden]); //  [hideOnKeydown, resetCountdown]);
 
     // useEffect(() => {
     //   if (!showHidden) return;
