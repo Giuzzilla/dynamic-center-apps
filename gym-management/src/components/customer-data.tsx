@@ -211,7 +211,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                 </Button>
                 <span>Certificato Medico</span>
               </div>
-              <span className="text-black text-opacity-70">
+              <span className="text-black/70">
                 {customer.medical_certificate_valid_until ? (
                   <DatePicker
                     value={dayjs(customer.medical_certificate_valid_until)}
@@ -219,6 +219,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                     size="large"
                     format={['DD/MM/YYYY', 'DDMMYYYY']}
                     onChange={async (value) => {
+                      if (!value) return;
                       await editCustomerMedicalCertificate({
                         medical_certificate_valid_until:
                           value.format('YYYY-MM-DD'),
@@ -262,7 +263,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                 </Button>
                 <span>Numero Scheda</span>
               </div>
-              <span className="text-black text-opacity-70">
+              <span className="text-black/70">
                 {customer.gym_program_number ? (
                   <Input
                     defaultValue={customer.gym_program_number}
@@ -345,6 +346,7 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
           allowClear={false}
           format={['DD/MM/YYYY', 'DDMMYYYY']}
           onChange={async (value) => {
+            if (!value) return;
             await editCustomerMedicalCertificate({
               medical_certificate_valid_until: value.format('YYYY-MM-DD'),
             });

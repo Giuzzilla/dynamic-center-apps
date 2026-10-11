@@ -129,7 +129,7 @@ export function EditCustomerForm({
           )}
         </form.AppField>
         <div className="flex gap-4">
-          <div className="w-1/3 flex-shrink">
+          <div className="w-1/3 shrink">
             <form.AppField
               name="postal_code"
               validators={{
@@ -147,7 +147,7 @@ export function EditCustomerForm({
               )}
             </form.AppField>
           </div>
-          <div className="flex-grow">
+          <div className="grow">
             <form.AppField
               name="city"
               validators={{

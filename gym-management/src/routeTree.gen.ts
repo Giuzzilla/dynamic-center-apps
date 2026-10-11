@@ -9,27 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SchedeRouteImport } from './routes/schede'
-import { Route as ImpostazioniRouteImport } from './routes/impostazioni'
-import { Route as DocumentiRouteImport } from './routes/documenti'
-import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as DocumentiRouteImport } from './routes/documenti'
+import { Route as ImpostazioniRouteImport } from './routes/impostazioni'
+import { Route as SchedeRouteImport } from './routes/schede'
 import { Route as ClientiIndexRouteImport } from './routes/clienti/index'
 import { Route as ClientiIdRouteImport } from './routes/clienti/$id'
 
-const SchedeRoute = SchedeRouteImport.update({
-  id: '/schede',
-  path: '/schede',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ImpostazioniRoute = ImpostazioniRouteImport.update({
-  id: '/impostazioni',
-  path: '/impostazioni',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocumentiRoute = DocumentiRouteImport.update({
-  id: '/documenti',
-  path: '/documenti',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
@@ -37,9 +27,19 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const DocumentiRoute = DocumentiRouteImport.update({
+  id: '/documenti',
+  path: '/documenti',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpostazioniRoute = ImpostazioniRouteImport.update({
+  id: '/impostazioni',
+  path: '/impostazioni',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchedeRoute = SchedeRouteImport.update({
+  id: '/schede',
+  path: '/schede',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClientiIndexRoute = ClientiIndexRouteImport.update({
@@ -60,7 +60,7 @@ export interface FileRoutesByFullPath {
   '/impostazioni': typeof ImpostazioniRoute
   '/schede': typeof SchedeRoute
   '/clienti/$id': typeof ClientiIdRoute
-  '/clienti': typeof ClientiIndexRoute
+  '/clienti/': typeof ClientiIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,7 +90,7 @@ export interface FileRouteTypes {
     | '/impostazioni'
     | '/schede'
     | '/clienti/$id'
-    | '/clienti'
+    | '/clienti/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -123,25 +123,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/schede': {
-      id: '/schede'
-      path: '/schede'
-      fullPath: '/schede'
-      preLoaderRoute: typeof SchedeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/impostazioni': {
-      id: '/impostazioni'
-      path: '/impostazioni'
-      fullPath: '/impostazioni'
-      preLoaderRoute: typeof ImpostazioniRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/documenti': {
-      id: '/documenti'
-      path: '/documenti'
-      fullPath: '/documenti'
-      preLoaderRoute: typeof DocumentiRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analytics': {
@@ -151,17 +137,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnalyticsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/documenti': {
+      id: '/documenti'
+      path: '/documenti'
+      fullPath: '/documenti'
+      preLoaderRoute: typeof DocumentiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impostazioni': {
+      id: '/impostazioni'
+      path: '/impostazioni'
+      fullPath: '/impostazioni'
+      preLoaderRoute: typeof ImpostazioniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schede': {
+      id: '/schede'
+      path: '/schede'
+      fullPath: '/schede'
+      preLoaderRoute: typeof SchedeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clienti/': {
       id: '/clienti/'
       path: '/clienti'
-      fullPath: '/clienti'
+      fullPath: '/clienti/'
       preLoaderRoute: typeof ClientiIndexRouteImport
       parentRoute: typeof rootRouteImport
     }

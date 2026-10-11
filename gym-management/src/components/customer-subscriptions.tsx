@@ -302,7 +302,7 @@ export function CustomerSubscriptions({
                 selector={(state) => state.values.subscription_type_id}
               >
                 {(subTypeId) => (
-                  <div className="flex-grow">
+                  <div className="grow">
                     {subscriptionTypes?.find((type) => type.id === subTypeId)
                       ?.can_have_days ? (
                       <addForm.AppField name="days">

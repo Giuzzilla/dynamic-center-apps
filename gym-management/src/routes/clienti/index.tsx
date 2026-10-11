@@ -93,7 +93,7 @@ export default function Clienti() {
         <div className="flex items-center gap-4">
           <h1>Clienti</h1>
           <em className="text-gray-500 text-lg">({currentCustomers.length})</em>
-          <div className="flex-grow">
+          <div className="grow">
             <Button
               onClick={() => setCreateCustomerModalVisible(true)}
               type="primary"

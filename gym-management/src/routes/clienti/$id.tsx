@@ -76,7 +76,7 @@ function RouteComponent() {
           </Link>
           <CustomerData customer={customer} />
         </div>
-        <div className="flex-grow flex flex-col gap-8">
+        <div className="grow flex flex-col gap-8">
           <CustomerSubscriptions
             customer={customer}
             subscriptions={subscriptions}
