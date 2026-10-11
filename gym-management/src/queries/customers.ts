@@ -254,7 +254,6 @@ export const useDeleteCustomer = (customer_id: number) => {
   return useMutation({
     mutationFn: async () => {
       await unwrap(commands.deleteCustomer(customer_id));
-      // The database cascades the delete to the customer's subscriptions
       subscriptionsCollection.utils.writeDelete(
         subscriptionsCollection.toArray
           .filter((subscription) => subscription.customer_id === customer_id)

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Layout, Menu, Tag } from 'antd';
+import { Layout, Menu } from 'antd';
 import { ChartColumn, Settings2, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import logo from '@/assets/logo.jpg';
@@ -14,14 +14,9 @@ export const pages = [
     icon: UsersRound,
   },
   {
-    title: (
-      <>
-        Analytics <Tag className="text-xs text-gray-400">Soon</Tag>
-      </>
-    ),
+    title: 'Analytics',
     url: '/analytics',
     icon: ChartColumn,
-    disabled: true,
   },
   {
     title: 'Impostazioni',
@@ -79,7 +74,6 @@ export function AppSidebar({ currentRoute }: { currentRoute: string }) {
                 }
               />
             ),
-            disabled: page.disabled,
           }))}
         />
       </Sider>

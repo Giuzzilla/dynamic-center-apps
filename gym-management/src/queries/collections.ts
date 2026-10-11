@@ -35,7 +35,6 @@ export const subscriptionsCollection = createCollection(
     queryFn: () => unwrap(commands.subscriptions()),
     queryClient,
     getKey: (subscription) => subscription.id,
-    // Subscriptions are joined to customers by customer_id
     autoIndex: 'eager',
     defaultIndexType: BasicIndex,
   }),

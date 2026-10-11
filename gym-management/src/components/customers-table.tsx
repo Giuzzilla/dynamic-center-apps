@@ -1,12 +1,3 @@
-import type { SubscriptionTypeDTO } from '@/bindings';
-import useExport from '@/hooks/use-export';
-import { useStore } from '@/hooks/use-store';
-import type { CustomerWithSubscriptions } from '@/queries/customers';
-import {
-  expiryTextClassName,
-  getExpiryStatus,
-  isExpired,
-} from '@/utils/expiry';
 import { ArrowRightOutlined, DownOutlined } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
 import {
@@ -21,6 +12,17 @@ import {
 import dayjs from 'dayjs';
 import { Dot } from 'lucide-react';
 import { useState } from 'react';
+import type { SubscriptionTypeDTO } from '@/bindings';
+import type { CustomerWithSubscriptions } from '@/queries/customers';
+import useExport from '@/hooks/use-export';
+import { useStore } from '@/hooks/use-store';
+import {
+  expiryTextClassName,
+  getExpiryStatus,
+  isActiveSubscription,
+  isExpired,
+  isLongExpired,
+} from '@/utils/expiry';
 
 function getSubscription(
   subscriptions: CustomerWithSubscriptions['subscriptions'],
@@ -42,7 +44,7 @@ function getSubscription(
 
 const hasActiveSubscription = (
   subscriptions: CustomerWithSubscriptions['subscriptions'],
-) => subscriptions.some((sub) => sub.end && !isExpired(sub.end));
+) => subscriptions.some(isActiveSubscription);
 
 // Only relevant for customers who currently have an active subscription
 export const getCertificateExpiryStatus = ({
@@ -59,16 +61,7 @@ export const getSubscriptionExpiryStatus = (
 ) => {
   const end =
     getSubscription(subscriptions, subscriptionTypeFilter)?.end ?? null;
-  const status = getExpiryStatus(end);
-
-  if (
-    status === 'expired' &&
-    dayjs(end).isBefore(dayjs().subtract(6, 'month'), 'day')
-  ) {
-    return null;
-  }
-
-  return status;
+  return isLongExpired(end) ? null : getExpiryStatus(end);
 };
 
 export const CustomersTable = ({

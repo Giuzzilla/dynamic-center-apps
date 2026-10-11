@@ -11,7 +11,8 @@
     "lint": "pnpm exec oxlint .",
     "lint:fix": "pnpm exec oxlint --fix . && pnpm exec oxfmt --write .",
     "format": "pnpm exec oxfmt --check .",
-    "format:fix": "pnpm exec oxfmt --write ."
+    "format:fix": "pnpm exec oxfmt --write .",
+    "generate:cap-comuni": "node scripts/generate-cap-comuni.mjs"
   },
   "dependencies": {
     "@ant-design/cssinjs": "^2.1.2",
@@ -29,6 +30,7 @@
     "dayjs": "^1.11.23",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
+    "leaflet": "1.9.4",
     "lucide-react": "^1.55.0",
     "object-path": "^0.11.8",
     "react": "^19.3.0",
@@ -41,11 +43,13 @@
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/router-plugin": "^1.168.43",
     "@tauri-apps/cli": "~2.12.1",
+    "@types/leaflet": "^1.9.22",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
+    "comuni-json": "^1.0.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "oxfmt": "^0.72.0",
     "oxlint": "^1.87.0",
