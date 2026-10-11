@@ -1,10 +1,14 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { Button, Input, Modal, Segmented } from 'antd';
-import { Loader, PlusIcon } from 'lucide-react';
-import { useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
-import { CustomersTable } from '@/components/customers-table';
+import {
+  CustomersTable,
+  getCertificateExpiryStatus,
+  getSubscriptionExpiryStatus,
+} from '@/components/customers-table';
+import {
+  type ExpiryFilter,
+  ExpiryFilterButton,
+} from '@/components/expiry-filter-button';
 import { useStore } from '@/hooks/use-store';
 import { preloadCustomers, useCustomers } from '@/queries/customers';
 import {
@@ -12,6 +16,10 @@ import {
   useSubscriptionTypes,
 } from '@/queries/subscription_types';
 import { queryClient } from '@/query-client';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { Button, Input, Modal, Segmented } from 'antd';
+import { CalendarClock, HeartPulse, Loader, PlusIcon } from 'lucide-react';
+import { useState } from 'react';
 import '../../styles/index.css';
 
 export const Route = createFileRoute('/clienti/')({
@@ -50,6 +58,18 @@ export default function Clienti() {
     subscriptionType: subTypes ? subTypes[0].id : 1,
   });
 
+  const [certificateFilter, setCertificateFilter] = useState<ExpiryFilter>({
+    expiring: false,
+    expired: false,
+  });
+  const [subscriptionFilter, setSubscriptionFilter] = useState<ExpiryFilter>({
+    expiring: false,
+    expired: false,
+  });
+
+  const subscriptionTypeFilter =
+    subTypes?.find((type) => type.id === filter.subscriptionType) ?? null;
+
   const customers = (allCustomers ?? []).filter(
     ({ customer, subscriptions }) => {
       const { text, subscriptionType } = filter;
@@ -76,6 +96,24 @@ export default function Clienti() {
           .includes(subscriptionType) && otherConditions
       );
     },
+  );
+
+  const certificateStatuses = customers.map(getCertificateExpiryStatus);
+  const subscriptionStatuses = customers.map((record) =>
+    getSubscriptionExpiryStatus(record, subscriptionTypeFilter),
+  );
+
+  const matches = (
+    filter: ExpiryFilter,
+    status: 'expiring' | 'expired' | null,
+  ) =>
+    (!filter.expiring && !filter.expired) ||
+    (status !== null && filter[status]);
+
+  const tableCustomers = customers.filter(
+    (_, index) =>
+      matches(certificateFilter, certificateStatuses[index]) &&
+      matches(subscriptionFilter, subscriptionStatuses[index]),
   );
 
   if (isPending || isPendingSubTypes) {
@@ -113,7 +151,7 @@ export default function Clienti() {
             }}
           />
         </div>
-        <div>
+        <div className="flex items-center justify-between">
           <Segmented
             size="large"
             options={[
@@ -128,14 +166,43 @@ export default function Clienti() {
               setFilter({ ...filter, subscriptionType: value })
             }
           />
+          <div className="flex items-center gap-8 pr-2">
+            <ExpiryFilterButton
+              title="Certificati medici"
+              note="Solo clienti con un abbonamento attivo"
+              icon={<HeartPulse />}
+              expiringCount={
+                certificateStatuses.filter((status) => status === 'expiring')
+                  .length
+              }
+              expiredCount={
+                certificateStatuses.filter((status) => status === 'expired')
+                  .length
+              }
+              value={certificateFilter}
+              onChange={setCertificateFilter}
+            />
+            <ExpiryFilterButton
+              title="Abbonamenti"
+              note="Esclusi gli abbonamenti scaduti da più di 6 mesi"
+              icon={<CalendarClock />}
+              expiringCount={
+                subscriptionStatuses.filter((status) => status === 'expiring')
+                  .length
+              }
+              expiredCount={
+                subscriptionStatuses.filter((status) => status === 'expired')
+                  .length
+              }
+              value={subscriptionFilter}
+              onChange={setSubscriptionFilter}
+            />
+          </div>
         </div>
         <div className="container mx-auto">
           <CustomersTable
-            customers={customers}
-            subscriptionTypeFilter={
-              subTypes.find((type) => type.id === filter.subscriptionType) ||
-              null
-            }
+            customers={tableCustomers}
+            subscriptionTypeFilter={subscriptionTypeFilter}
           />
         </div>
       </div>

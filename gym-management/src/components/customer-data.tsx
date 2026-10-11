@@ -32,6 +32,7 @@ import {
   useCustomerGadgets,
   useGadgetTypes,
 } from '@/queries/gadgets';
+import { getExpiryStatus } from '@/utils/expiry';
 import { EditCustomerForm } from './edit-customer-form';
 
 const { confirm } = Modal;
@@ -226,12 +227,17 @@ export function CustomerData({ customer }: { customer: CustomerDTO }) {
                       });
                     }}
                     className={
-                      dayjs(customer.medical_certificate_valid_until).isBefore(
-                        dayjs(),
-                        'day',
-                      )
-                        ? 'text-red-500 border-red-500 hover:border-red-300'
-                        : ''
+                      {
+                        expired:
+                          'text-red-500 border-red-500 hover:border-red-300',
+                        expiring:
+                          'text-orange-500 border-orange-500 hover:border-orange-300',
+                        none: '',
+                      }[
+                        getExpiryStatus(
+                          customer.medical_certificate_valid_until,
+                        ) ?? 'none'
+                      ]
                     }
                   />
                 ) : (

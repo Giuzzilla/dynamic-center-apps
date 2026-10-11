@@ -1,3 +1,12 @@
+import type { SubscriptionTypeDTO } from '@/bindings';
+import useExport from '@/hooks/use-export';
+import { useStore } from '@/hooks/use-store';
+import type { CustomerWithSubscriptions } from '@/queries/customers';
+import {
+  expiryTextClassName,
+  getExpiryStatus,
+  isExpired,
+} from '@/utils/expiry';
 import { ArrowRightOutlined, DownOutlined } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
 import {
@@ -12,10 +21,6 @@ import {
 import dayjs from 'dayjs';
 import { Dot } from 'lucide-react';
 import { useState } from 'react';
-import type { SubscriptionTypeDTO } from '@/bindings';
-import type { CustomerWithSubscriptions } from '@/queries/customers';
-import useExport from '@/hooks/use-export';
-import { useStore } from '@/hooks/use-store';
 
 function getSubscription(
   subscriptions: CustomerWithSubscriptions['subscriptions'],
@@ -34,6 +39,37 @@ function getSubscription(
 
   return null;
 }
+
+const hasActiveSubscription = (
+  subscriptions: CustomerWithSubscriptions['subscriptions'],
+) => subscriptions.some((sub) => sub.end && !isExpired(sub.end));
+
+// Only relevant for customers who currently have an active subscription
+export const getCertificateExpiryStatus = ({
+  customer,
+  subscriptions,
+}: CustomerWithSubscriptions) =>
+  hasActiveSubscription(subscriptions)
+    ? getExpiryStatus(customer.medical_certificate_valid_until)
+    : null;
+
+export const getSubscriptionExpiryStatus = (
+  { subscriptions }: CustomerWithSubscriptions,
+  subscriptionTypeFilter: SubscriptionTypeDTO | null,
+) => {
+  const end =
+    getSubscription(subscriptions, subscriptionTypeFilter)?.end ?? null;
+  const status = getExpiryStatus(end);
+
+  if (
+    status === 'expired' &&
+    dayjs(end).isBefore(dayjs().subtract(6, 'month'), 'day')
+  ) {
+    return null;
+  }
+
+  return status;
+};
 
 export const CustomersTable = ({
   customers,
@@ -92,11 +128,7 @@ export const CustomersTable = ({
       render: (_: unknown, record: CustomerWithSubscriptions) => {
         const { subscriptions } = record;
 
-        const isActive =
-          subscriptions.length > 0 &&
-          subscriptions.some(
-            (sub) => sub.end && dayjs(sub.end).isAfter(dayjs()),
-          );
+        const isActive = hasActiveSubscription(subscriptions);
 
         if (isActive) {
           return (
@@ -133,11 +165,7 @@ export const CustomersTable = ({
       ],
       onFilter: (value, record) => {
         const { subscriptions } = record;
-        const isActive =
-          subscriptions.length > 0 &&
-          subscriptions.some(
-            (sub) => sub.end && dayjs(sub.end).isAfter(dayjs()),
-          );
+        const isActive = hasActiveSubscription(subscriptions);
 
         return isActive ? value === 'active' : value === 'inactive';
       },
@@ -150,11 +178,7 @@ export const CustomersTable = ({
       render: (_: unknown, record: CustomerWithSubscriptions) => {
         const { subscriptions } = record;
 
-        const isActive =
-          subscriptions.length > 0 &&
-          subscriptions.some(
-            (sub) => sub.end && dayjs(sub.end).isAfter(dayjs()),
-          );
+        const isActive = hasActiveSubscription(subscriptions);
 
         if (isActive) {
           return 'Attivo';
@@ -177,9 +201,7 @@ export const CustomersTable = ({
         return (
           <div
             key={sub.id}
-            className={
-              !sub.end || dayjs(sub.end).isBefore(dayjs()) ? 'text-red-700' : ''
-            }
+            className={sub.end ? expiryTextClassName(sub.end) : 'text-red-700'}
           >
             <div className="flex flex-col">
               <div>
@@ -407,11 +429,7 @@ export const CustomersTable = ({
       key: 'medical_certificate_valid_until',
       render: (date: string | null) => {
         return (
-          <span
-            className={
-              !date || dayjs(date).isBefore(dayjs()) ? 'text-red-700' : ''
-            }
-          >
+          <span className={date ? expiryTextClassName(date) : 'text-red-700'}>
             {date ? dayjs(date).format('DD/MM/YYYY') : 'Nessun certificato'}
           </span>
         );
@@ -489,10 +507,7 @@ export const CustomersTable = ({
         }
 
         if (certificateInvalidFor === 'expired') {
-          return (
-            customer.medical_certificate_valid_until !== null &&
-            dayjs(customer.medical_certificate_valid_until).isBefore(dayjs())
-          );
+          return isExpired(customer.medical_certificate_valid_until);
         }
 
         if (!certificateDates) {
