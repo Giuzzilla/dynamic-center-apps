@@ -1,0 +1,5 @@
+[tools]
+node = "24.21.0"
+pnpm = "12.11.2"
+rust = "1.99.0"
+"cargo:sqlx-cli" = { version = "0.8.6", default-features = false, features = "sqlite" }
