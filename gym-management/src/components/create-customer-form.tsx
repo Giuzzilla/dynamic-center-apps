@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import type { CreateCustomerDTO, CustomerDTO } from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
+import { useConfirmMissingFiscalCode } from '@/hooks/use-confirm-missing-fiscal-code';
 import { useCreateCustomer } from '@/queries/customers';
 
 export function CreateCustomerForm({
@@ -9,6 +10,7 @@ export function CreateCustomerForm({
   onComplete: ({ customer }: { customer: CustomerDTO }) => void;
 }) {
   const { mutateAsync } = useCreateCustomer();
+  const confirmMissingFiscalCode = useConfirmMissingFiscalCode();
 
   const form = useAppForm({
     defaultValues: {
@@ -16,6 +18,8 @@ export function CreateCustomerForm({
       hidden: false,
     } as CreateCustomerDTO,
     onSubmit: async ({ value }) => {
+      if (!(await confirmMissingFiscalCode(value.fiscal_code))) return;
+
       const customer = await mutateAsync(value);
       return onComplete({ customer });
     },
@@ -102,8 +106,8 @@ export function CreateCustomerForm({
           name="fiscal_code"
           validators={{
             onSubmit: ({ value }) =>
-              !value || value.length !== 16
-                ? 'Il codice fiscale è richiesto e deve essere di 16 caratteri'
+              value?.trim() && value.length !== 16
+                ? 'Il codice fiscale deve essere di 16 caratteri'
                 : undefined,
           }}
         >

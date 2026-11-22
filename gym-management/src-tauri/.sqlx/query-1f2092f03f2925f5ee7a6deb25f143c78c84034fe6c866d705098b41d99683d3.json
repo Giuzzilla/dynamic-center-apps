@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "UPDATE customers\n        SET\n            first_name = ?,\n            last_name = ?,\n            fiscal_code = ?,\n            email = ?,\n            phone_number = ?,\n            nickname = ?,\n            registered_on = ?,\n            address = ?,\n            postal_code = ?,\n            city = ?,\n            birth_date = ?,\n            medical_certificate_valid_until = ?,\n            gym_program_number = ?,\n            rules_and_privacy_accepted = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number,\n            rules_and_privacy_accepted\n        ",
+  "query": "UPDATE customers\n        SET\n            first_name = ?,\n            last_name = ?,\n            fiscal_code = NULLIF(TRIM(?), ''),\n            email = ?,\n            phone_number = ?,\n            nickname = ?,\n            registered_on = ?,\n            address = ?,\n            postal_code = ?,\n            city = ?,\n            birth_date = ?,\n            medical_certificate_valid_until = ?,\n            gym_program_number = ?,\n            rules_and_privacy_accepted = ?\n        WHERE id = ?\n        RETURNING\n            id,\n            first_name,\n            last_name,\n            fiscal_code,\n            nickname,\n            birth_date,\n            email,\n            phone_number,\n            address,\n            postal_code,\n            city,\n            registered_on,\n            created_at,\n            medical_certificate_valid_until,\n            hidden,\n            gym_program_number,\n            rules_and_privacy_accepted\n        ",
   "describe": {
     "columns": [
       {
@@ -214,5 +214,5 @@
       false
     ]
   },
-  "hash": "1a45bd9efe9ff7cf66cf6f7a62497cf09f3eccf0a7bb147e9d7fc89417760288"
+  "hash": "1f2092f03f2925f5ee7a6deb25f143c78c84034fe6c866d705098b41d99683d3"
 }

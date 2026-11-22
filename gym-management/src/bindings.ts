@@ -36,7 +36,7 @@ export const commands = {
 export type CreateCustomerDTO = {
 	first_name: string,
 	last_name: string,
-	fiscal_code: string,
+	fiscal_code: string | null,
 	nickname: string | null,
 	email: string | null,
 	phone_number: string | null,

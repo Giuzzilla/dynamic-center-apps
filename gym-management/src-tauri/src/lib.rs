@@ -116,7 +116,7 @@ async fn create_customer(
         postal_code,
         city,
         birth_date
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, NULLIF(TRIM(?), ''), ?, ?, ?, ?, ?, ?, ?, ?)
      RETURNING id",
         customer.first_name,
         customer.last_name,
@@ -179,7 +179,7 @@ async fn edit_customer(
         SET
             first_name = ?,
             last_name = ?,
-            fiscal_code = ?,
+            fiscal_code = NULLIF(TRIM(?), ''),
             email = ?,
             phone_number = ?,
             nickname = ?,

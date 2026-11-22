@@ -1,5 +1,6 @@
 import type { CustomerDTO } from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
+import { useConfirmMissingFiscalCode } from '@/hooks/use-confirm-missing-fiscal-code';
 import { useEditCustomer } from '@/queries/customers';
 
 export function EditCustomerForm({
@@ -10,10 +11,13 @@ export function EditCustomerForm({
   onComplete: ({ customer }: { customer: CustomerDTO }) => void;
 }) {
   const { mutateAsync } = useEditCustomer();
+  const confirmMissingFiscalCode = useConfirmMissingFiscalCode();
 
   const form = useAppForm({
     defaultValues: customer,
     onSubmit: async ({ value }) => {
+      if (!(await confirmMissingFiscalCode(value.fiscal_code))) return;
+
       const customer = await mutateAsync(value);
       return onComplete({ customer });
     },
@@ -100,8 +104,8 @@ export function EditCustomerForm({
           name="fiscal_code"
           validators={{
             onSubmit: ({ value }) =>
-              !value || value.length !== 16
-                ? 'Il codice fiscale è richiesto e deve essere di 16 caratteri'
+              value?.trim() && value.length !== 16
+                ? 'Il codice fiscale deve essere di 16 caratteri'
                 : undefined,
           }}
         >

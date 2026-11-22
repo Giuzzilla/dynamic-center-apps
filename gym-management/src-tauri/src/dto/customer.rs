@@ -36,7 +36,7 @@ pub struct CustomerDTO {
 pub struct CreateCustomerDTO {
     pub first_name: String,
     pub last_name: String,
-    pub fiscal_code: String,
+    pub fiscal_code: Option<String>,
     pub nickname: Option<String>,
     pub email: Option<String>,
     pub phone_number: Option<String>,
