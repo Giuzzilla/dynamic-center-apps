@@ -311,19 +311,11 @@ export const useDeleteCustomer = (customer_id: number) => {
   });
 };
 
-const imageFileName = (customer: CustomerDTO) => {
-  return customer.fiscal_code
-    ? customer.fiscal_code
-    : `${customer.first_name}_${customer.last_name}`;
-};
-
 const customerImageOptions = (customer: CustomerDTO) =>
   queryOptions({
-    queryKey: ['customerImage', imageFileName(customer)],
+    queryKey: ['customerImage', customer.id],
     queryFn: async () => {
-      const filename = imageFileName(customer);
-
-      const array = await readFile(`dati/foto_iscritti/${filename}`, {
+      const array = await readFile(`dati/foto_iscritti/${customer.id}`, {
         baseDir: BaseDirectory.AppData,
       });
 
@@ -354,9 +346,7 @@ export const useEditCustomerImage = (customer: CustomerDTO) => {
         });
       }
 
-      const filename = imageFileName(customer);
-
-      await copyFile(origFilePath, `dati/foto_iscritti/${filename}`, {
+      await copyFile(origFilePath, `dati/foto_iscritti/${customer.id}`, {
         toPathBaseDir: BaseDirectory.AppData,
       });
 
@@ -372,17 +362,15 @@ export const useRemoveCustomerImage = (customer: CustomerDTO) => {
 
   return useMutation({
     mutationFn: async () => {
-      const filename = imageFileName(customer);
-
       if (
-        !(await exists(`dati/foto_iscritti/${filename}`, {
+        !(await exists(`dati/foto_iscritti/${customer.id}`, {
           baseDir: BaseDirectory.AppData,
         }))
       ) {
         return;
       }
 
-      await remove(`dati/foto_iscritti/${filename}`, {
+      await remove(`dati/foto_iscritti/${customer.id}`, {
         baseDir: BaseDirectory.AppData,
       });
 

@@ -865,6 +865,15 @@ pub fn run() {
             tauri::async_runtime::block_on(async move {
                 let db = db::setup_db(app).await;
 
+                let images_dir = app
+                    .path()
+                    .app_data_dir()
+                    .expect("failed to get data_dir")
+                    .join("dati/foto_iscritti");
+                if let Err(e) = services::migrate_customer_images(&images_dir, &db).await {
+                    eprintln!("Fallito nel migrare le foto dei clienti: {e}");
+                }
+
                 app.manage(AppState { db });
             });
 
