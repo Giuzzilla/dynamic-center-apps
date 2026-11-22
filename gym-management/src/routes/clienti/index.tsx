@@ -1,3 +1,7 @@
+import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { Button, Input, Modal, Segmented } from 'antd';
+import { CalendarClock, HeartPulse, Loader, PlusIcon } from 'lucide-react';
+import { useState } from 'react';
 import type { CustomerDTO } from '@/bindings';
 import { CreateCustomerForm } from '@/components/create-customer-form';
 import {
@@ -16,10 +20,6 @@ import {
   useSubscriptionTypes,
 } from '@/queries/subscription_types';
 import { queryClient } from '@/query-client';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { Button, Input, Modal, Segmented } from 'antd';
-import { CalendarClock, HeartPulse, Loader, PlusIcon } from 'lucide-react';
-import { useState } from 'react';
 import '../../styles/index.css';
 
 export const Route = createFileRoute('/clienti/')({
@@ -184,7 +184,7 @@ export default function Clienti() {
             />
             <ExpiryFilterButton
               title="Abbonamenti"
-              note="Esclusi gli abbonamenti scaduti da più di 6 mesi"
+              note="Esclusi gli abbonamenti scaduti da più di 15 giorni"
               icon={<CalendarClock />}
               expiringCount={
                 subscriptionStatuses.filter((status) => status === 'expiring')

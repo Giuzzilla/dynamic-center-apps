@@ -10,11 +10,7 @@
     "jsx-a11y",
     "oxc"
   ],
-  "ignorePatterns": [
-    "**/node_modules/**",
-    "**/dist/**",
-    "src/bindings.ts"
-  ],
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "src/bindings.ts"],
   "jsPlugins": [
     {
       "name": "react-hooks-js",

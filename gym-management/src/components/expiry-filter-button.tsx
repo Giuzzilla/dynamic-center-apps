@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { Badge, Button, Checkbox, Popover } from 'antd';
+import type { ReactNode } from 'react';
 
 export type ExpiryFilter = { expiring: boolean; expired: boolean };
 
@@ -32,7 +32,7 @@ export function ExpiryFilterButton({
             onChange={(e) => onChange({ ...value, expiring: e.target.checked })}
           >
             <span className="flex items-center gap-2">
-              In scadenza (entro 1 mese)
+              In scadenza (entro 7 giorni)
               <Badge count={expiringCount} showZero color="orange" />
             </span>
           </Checkbox>

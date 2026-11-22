@@ -8,7 +8,7 @@ export function getExpiryStatus(date: string | null): ExpiryStatus {
   const today = dayjs().startOf('day');
 
   if (dayjs(date).isBefore(today, 'day')) return 'expired';
-  if (!dayjs(date).isAfter(today.add(1, 'month'), 'day')) return 'expiring';
+  if (!dayjs(date).isAfter(today.add(7, 'day'), 'day')) return 'expiring';
 
   return null;
 }
@@ -18,7 +18,7 @@ export const isExpired = (date: string | null) =>
 
 export const isLongExpired = (date: string | null) =>
   date !== null &&
-  dayjs(date).isBefore(dayjs().startOf('day').subtract(6, 'month'), 'day');
+  dayjs(date).isBefore(dayjs().startOf('day').subtract(15, 'day'), 'day');
 
 export const expiryTextClassName = (date: string | null) => {
   const status = getExpiryStatus(date);
