@@ -9,9 +9,6 @@ export const commands = {
 	subscriptions: () => typedError<SubscriptionDTO[], string>(__TAURI_INVOKE("subscriptions")),
 	createCustomer: (customer: CreateCustomerDTO) => typedError<CustomerDTO, string>(__TAURI_INVOKE("create_customer", { customer })),
 	editCustomer: (editCustomerDto: EditCustomerDTO) => typedError<CustomerDTO, string>(__TAURI_INVOKE("edit_customer", { editCustomerDto })),
-	editCustomerMedicalCertificate: (customerId: number, medicalCertificateValidUntil: string | null) => typedError<CustomerDTO, string>(__TAURI_INVOKE("edit_customer_medical_certificate", { customerId, medicalCertificateValidUntil })),
-	editCustomerGymProgramNumber: (customerId: number, gymProgramNumber: string | null) => typedError<CustomerDTO, string>(__TAURI_INVOKE("edit_customer_gym_program_number", { customerId, gymProgramNumber })),
-	editCustomerRulesAndPrivacyAccepted: (customerId: number, rulesAndPrivacyAccepted: boolean) => typedError<CustomerDTO, string>(__TAURI_INVOKE("edit_customer_rules_and_privacy_accepted", { customerId, rulesAndPrivacyAccepted })),
 	deleteCustomer: (customerId: number) => typedError<null, string>(__TAURI_INVOKE("delete_customer", { customerId })),
 	createNote: (customerId: number, note: string) => typedError<CustomerNoteDTO, string>(__TAURI_INVOKE("create_note", { customerId, note })),
 	editNote: (noteId: number, newNote: string) => typedError<CustomerNoteDTO, string>(__TAURI_INVOKE("edit_note", { noteId, newNote })),
@@ -103,6 +100,9 @@ export type EditCustomerDTO = {
 	city: string | null,
 	birth_date: string | null,
 	hidden: boolean,
+	medical_certificate_valid_until: string | null,
+	gym_program_number: string | null,
+	rules_and_privacy_accepted: boolean,
 };
 
 export type EditSubscriptionDTO = {

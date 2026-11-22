@@ -3,7 +3,6 @@
     windows_subsystem = "windows"
 )]
 
-use chrono::NaiveDate;
 use specta_typescript::Typescript;
 use sqlx::sqlite::SqlitePool;
 use tauri::{AppHandle, Manager};
@@ -187,7 +186,10 @@ async fn edit_customer(
             address = ?,
             postal_code = ?,
             city = ?,
-            birth_date = ?
+            birth_date = ?,
+            medical_certificate_valid_until = ?,
+            gym_program_number = ?,
+            rules_and_privacy_accepted = ?
         WHERE id = ?
         RETURNING
             id,
@@ -219,6 +221,9 @@ async fn edit_customer(
         edit_customer_dto.postal_code,
         edit_customer_dto.city,
         edit_customer_dto.birth_date,
+        edit_customer_dto.medical_certificate_valid_until,
+        edit_customer_dto.gym_program_number,
+        edit_customer_dto.rules_and_privacy_accepted,
         edit_customer_dto.id
     )
     .fetch_one(db)
@@ -226,201 +231,6 @@ async fn edit_customer(
     .map_err(|e| {
         eprintln!("Fallito nel modificare il cliente: {e}");
         "Fallito nel modificare il cliente".to_string()
-    })
-    .map(|customer_return| dto::CustomerDTO {
-        id: customer_return.id as u32,
-        first_name: customer_return.first_name,
-        last_name: customer_return.last_name,
-        fiscal_code: customer_return.fiscal_code,
-        nickname: customer_return.nickname,
-        birth_date: customer_return.birth_date,
-        email: customer_return.email,
-        phone_number: customer_return.phone_number,
-        address: customer_return.address,
-        postal_code: customer_return.postal_code,
-        city: customer_return.city,
-        registered_on: customer_return.registered_on,
-        created_at: customer_return.created_at,
-        medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
-        hidden: customer_return.hidden,
-        gym_program_number: customer_return.gym_program_number,
-        rules_and_privacy_accepted: customer_return.rules_and_privacy_accepted,
-    })?;
-
-    Ok(customer)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn edit_customer_medical_certificate(
-    state: tauri::State<'_, AppState>,
-    customer_id: u32,
-    medical_certificate_valid_until: Option<NaiveDate>,
-) -> Result<dto::CustomerDTO, String> {
-    let db = &state.db;
-
-    let customer = sqlx::query!(
-        "UPDATE customers
-        SET
-            medical_certificate_valid_until = ?
-        WHERE id = ?
-        RETURNING
-            id,
-            first_name,
-            last_name,
-            fiscal_code,
-            nickname,
-            birth_date,
-            email,
-            phone_number,
-            address,
-            postal_code,
-            city,
-            registered_on,
-            created_at,
-            medical_certificate_valid_until,
-            hidden,
-            gym_program_number,
-            rules_and_privacy_accepted
-        ",
-        medical_certificate_valid_until,
-        customer_id,
-    )
-    .fetch_one(db)
-    .await
-    .map_err(|e| {
-        eprintln!("Fallito nel modificare il certificato medico: {e}");
-        "Fallito nel modificare il certificato medico".to_string()
-    })
-    .map(|customer_return| dto::CustomerDTO {
-        id: customer_return.id as u32,
-        first_name: customer_return.first_name,
-        last_name: customer_return.last_name,
-        fiscal_code: customer_return.fiscal_code,
-        nickname: customer_return.nickname,
-        birth_date: customer_return.birth_date,
-        email: customer_return.email,
-        phone_number: customer_return.phone_number,
-        address: customer_return.address,
-        postal_code: customer_return.postal_code,
-        city: customer_return.city,
-        registered_on: customer_return.registered_on,
-        created_at: customer_return.created_at,
-        medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
-        hidden: customer_return.hidden,
-        gym_program_number: customer_return.gym_program_number,
-        rules_and_privacy_accepted: customer_return.rules_and_privacy_accepted,
-    })?;
-
-    Ok(customer)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn edit_customer_gym_program_number(
-    state: tauri::State<'_, AppState>,
-    customer_id: u32,
-    gym_program_number: Option<String>,
-) -> Result<dto::CustomerDTO, String> {
-    let db = &state.db;
-
-    let customer = sqlx::query!(
-        "UPDATE customers
-        SET
-            gym_program_number = ?
-        WHERE id = ?
-        RETURNING
-            id,
-            first_name,
-            last_name,
-            fiscal_code,
-            nickname,
-            birth_date,
-            email,
-            phone_number,
-            address,
-            postal_code,
-            city,
-            registered_on,
-            created_at,
-            medical_certificate_valid_until,
-            hidden,
-            gym_program_number,
-            rules_and_privacy_accepted
-        ",
-        gym_program_number,
-        customer_id,
-    )
-    .fetch_one(db)
-    .await
-    .map_err(|e| {
-        eprintln!("Fallito nel modificare il certificato medico: {e}");
-        "Fallito nel modificare il certificato medico".to_string()
-    })
-    .map(|customer_return| dto::CustomerDTO {
-        id: customer_return.id as u32,
-        first_name: customer_return.first_name,
-        last_name: customer_return.last_name,
-        fiscal_code: customer_return.fiscal_code,
-        nickname: customer_return.nickname,
-        birth_date: customer_return.birth_date,
-        email: customer_return.email,
-        phone_number: customer_return.phone_number,
-        address: customer_return.address,
-        postal_code: customer_return.postal_code,
-        city: customer_return.city,
-        registered_on: customer_return.registered_on,
-        created_at: customer_return.created_at,
-        medical_certificate_valid_until: customer_return.medical_certificate_valid_until,
-        hidden: customer_return.hidden,
-        gym_program_number: customer_return.gym_program_number,
-        rules_and_privacy_accepted: customer_return.rules_and_privacy_accepted,
-    })?;
-
-    Ok(customer)
-}
-
-#[tauri::command]
-#[specta::specta]
-async fn edit_customer_rules_and_privacy_accepted(
-    state: tauri::State<'_, AppState>,
-    customer_id: u32,
-    rules_and_privacy_accepted: bool,
-) -> Result<dto::CustomerDTO, String> {
-    let db = &state.db;
-
-    let customer = sqlx::query!(
-        "UPDATE customers
-        SET
-            rules_and_privacy_accepted = ?
-        WHERE id = ?
-        RETURNING
-            id,
-            first_name,
-            last_name,
-            fiscal_code,
-            nickname,
-            birth_date,
-            email,
-            phone_number,
-            address,
-            postal_code,
-            city,
-            registered_on,
-            created_at,
-            medical_certificate_valid_until,
-            hidden,
-            gym_program_number,
-            rules_and_privacy_accepted
-        ",
-        rules_and_privacy_accepted,
-        customer_id,
-    )
-    .fetch_one(db)
-    .await
-    .map_err(|e| {
-        eprintln!("Fallito nel modificare il certificato medico: {e}");
-        "Fallito nel modificare il certificato medico".to_string()
     })
     .map(|customer_return| dto::CustomerDTO {
         id: customer_return.id as u32,
@@ -1008,9 +818,6 @@ pub fn run() {
         // customer,
         create_customer,
         edit_customer,
-        edit_customer_medical_certificate,
-        edit_customer_gym_program_number,
-        edit_customer_rules_and_privacy_accepted,
         delete_customer,
         create_note,
         edit_note,

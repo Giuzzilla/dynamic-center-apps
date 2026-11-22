@@ -14,7 +14,6 @@ import {
   type CreateSubscriptionDTO,
   type CustomerDTO,
   commands,
-  type EditCustomerDTO,
   type EditSubscriptionDTO,
   type SubscriptionDTO,
 } from '@/bindings';
@@ -68,15 +67,17 @@ export const useEditNote = (customerId: number) => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: async ({ noteId, note }: { noteId: number; note: string }) =>
-      notesCollection(customerId).utils.writeUpdate(
-        await unwrap(commands.editNote(noteId, note)),
-      ),
+    mutationFn: ({ noteId, note }: { noteId: number; note: string }) =>
+      notesCollection(customerId)
+        .update(noteId, (draft) => {
+          draft.note = note;
+        })
+        .when('settled'),
     onSuccess: () => {
       message.success('Nota modificata con successo!');
     },
-    onError: (error) => {
-      message.error(error.message);
+    onError: () => {
+      message.error('Errore durante la modifica della nota');
     },
   });
 };
@@ -85,12 +86,15 @@ export const useDeleteNote = (customerId: number) => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: async (noteId: number) => {
-      await unwrap(commands.deleteNote(noteId));
-      notesCollection(customerId).utils.writeDelete(noteId);
-    },
+    mutationFn: (noteId: number) =>
+      notesCollection(customerId)
+        .delete(noteId, { optimistic: false })
+        .when('settled'),
     onSuccess: () => {
       message.success('Nota eliminata con successo');
+    },
+    onError: () => {
+      message.error("Errore durante l'eliminazione della nota");
     },
   });
 };
@@ -113,12 +117,17 @@ export const useEditSubscription = () => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: async (req: EditSubscriptionDTO) =>
-      subscriptionsCollection.utils.writeUpdate(
-        await unwrap(commands.editSubscription(req)),
-      ),
+    mutationFn: ({ id, ...changes }: EditSubscriptionDTO) =>
+      subscriptionsCollection
+        .update(id, (draft) => {
+          Object.assign(draft, changes);
+        })
+        .when('settled'),
     onSuccess: () => {
       message.success('Abbonamento modificato con successo!');
+    },
+    onError: () => {
+      message.error("Errore durante la modifica dell'abbonamento");
     },
   });
 };
@@ -127,12 +136,15 @@ export const useDeleteSubscription = () => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: async (subscriptionId: number) => {
-      await unwrap(commands.deleteSubscription(subscriptionId));
-      subscriptionsCollection.utils.writeDelete(subscriptionId);
-    },
+    mutationFn: (subscriptionId: number) =>
+      subscriptionsCollection
+        .delete(subscriptionId, { optimistic: false })
+        .when('settled'),
     onSuccess: () => {
       message.success('Abbonamento eliminato con successo');
+    },
+    onError: () => {
+      message.error("Errore durante l'eliminazione dell'abbonamento");
     },
   });
 };
@@ -197,15 +209,42 @@ export const useCreateCustomer = () => {
   });
 };
 
+type CustomerChanges = Partial<
+  Pick<
+    CustomerDTO,
+    | 'first_name'
+    | 'last_name'
+    | 'fiscal_code'
+    | 'email'
+    | 'phone_number'
+    | 'nickname'
+    | 'registered_on'
+    | 'address'
+    | 'postal_code'
+    | 'city'
+    | 'birth_date'
+    | 'medical_certificate_valid_until'
+    | 'gym_program_number'
+    | 'rules_and_privacy_accepted'
+  >
+>;
+
 const useCustomerUpdate = <TVariables>(
-  update: (variables: TVariables) => ReturnType<typeof commands.editCustomer>,
+  toUpdate: (variables: TVariables) => { id: number; changes: CustomerChanges },
 ) => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
     mutationFn: async (variables: TVariables) => {
-      const customer = await unwrap(update(variables));
-      customersCollection.utils.writeUpdate(customer);
+      const { id, changes } = toUpdate(variables);
+      await customersCollection
+        .update(id, (draft) => {
+          Object.assign(draft, changes);
+        })
+        .when('settled');
+
+      const customer = customersCollection.get(id);
+      if (!customer) throw new Error('Cliente non trovato');
       return customer;
     },
     onSuccess: () => {
@@ -218,49 +257,51 @@ const useCustomerUpdate = <TVariables>(
 };
 
 export const useEditCustomer = () =>
-  useCustomerUpdate((req: EditCustomerDTO) => commands.editCustomer(req));
+  useCustomerUpdate((customer: CustomerDTO) => ({
+    id: customer.id,
+    changes: {
+      first_name: customer.first_name,
+      last_name: customer.last_name,
+      fiscal_code: customer.fiscal_code,
+      email: customer.email,
+      phone_number: customer.phone_number,
+      nickname: customer.nickname,
+      registered_on: customer.registered_on,
+      address: customer.address,
+      postal_code: customer.postal_code,
+      city: customer.city,
+      birth_date: customer.birth_date,
+    },
+  }));
 
-export const useEditCustomerMedicalCertificate = (customer_id: number) =>
+export const useEditCustomerMedicalCertificate = (id: number) =>
   useCustomerUpdate(
-    ({
-      medical_certificate_valid_until,
-    }: {
-      medical_certificate_valid_until: string | null;
-    }) =>
-      commands.editCustomerMedicalCertificate(
-        customer_id,
-        medical_certificate_valid_until,
-      ),
+    (changes: { medical_certificate_valid_until: string | null }) => ({
+      id,
+      changes,
+    }),
   );
 
-export const useEditCustomerGymProgramNumber = (customer_id: number) =>
-  useCustomerUpdate(
-    ({ gym_program_number }: { gym_program_number: string | null }) =>
-      commands.editCustomerGymProgramNumber(customer_id, gym_program_number),
-  );
+export const useEditCustomerGymProgramNumber = (id: number) =>
+  useCustomerUpdate((changes: { gym_program_number: string | null }) => ({
+    id,
+    changes,
+  }));
 
-export const useEditCustomerRulesAndPrivacy = (customer_id: number) =>
-  useCustomerUpdate(
-    ({ rules_and_privacy_accepted }: { rules_and_privacy_accepted: boolean }) =>
-      commands.editCustomerRulesAndPrivacyAccepted(
-        customer_id,
-        rules_and_privacy_accepted,
-      ),
-  );
+export const useEditCustomerRulesAndPrivacy = (id: number) =>
+  useCustomerUpdate((changes: { rules_and_privacy_accepted: boolean }) => ({
+    id,
+    changes,
+  }));
 
 export const useDeleteCustomer = (customer_id: number) => {
   const { message } = AntdApp.useApp();
 
   return useMutation({
-    mutationFn: async () => {
-      await unwrap(commands.deleteCustomer(customer_id));
-      subscriptionsCollection.utils.writeDelete(
-        subscriptionsCollection.toArray
-          .filter((subscription) => subscription.customer_id === customer_id)
-          .map((subscription) => subscription.id),
-      );
-      customersCollection.utils.writeDelete(customer_id);
-    },
+    mutationFn: () =>
+      customersCollection
+        .delete(customer_id, { optimistic: false })
+        .when('settled'),
     onSuccess: () => {
       message.success('Utente eliminato con successo!');
     },

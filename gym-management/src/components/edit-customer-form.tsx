@@ -1,4 +1,4 @@
-import type { CustomerDTO, EditCustomerDTO } from '@/bindings';
+import type { CustomerDTO } from '@/bindings';
 import { useAppForm } from '@/hooks/app-form';
 import { useEditCustomer } from '@/queries/customers';
 
@@ -12,7 +12,7 @@ export function EditCustomerForm({
   const { mutateAsync } = useEditCustomer();
 
   const form = useAppForm({
-    defaultValues: customer as EditCustomerDTO,
+    defaultValues: customer,
     onSubmit: async ({ value }) => {
       const customer = await mutateAsync(value);
       return onComplete({ customer });

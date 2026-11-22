@@ -63,4 +63,7 @@ pub struct EditCustomerDTO {
     pub city: Option<String>,
     pub birth_date: Option<NaiveDate>,
     pub hidden: bool,
+    pub medical_certificate_valid_until: Option<NaiveDate>,
+    pub gym_program_number: Option<String>,
+    pub rules_and_privacy_accepted: bool,
 }
