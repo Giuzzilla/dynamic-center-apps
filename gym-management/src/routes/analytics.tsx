@@ -5,6 +5,7 @@ import { Loader } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import type { SubscriptionDTO } from '@/bindings';
 import { BarList, type BarListItem } from '@/components/bar-list';
+import { PieChart, type PieChartItem } from '@/components/pie-chart';
 import {
   ProvenanceMap,
   type ProvenancePoint,
@@ -17,6 +18,7 @@ import {
 } from '@/queries/subscription_types';
 import { queryClient } from '@/query-client';
 import { isActiveSubscription } from '@/utils/expiry';
+import { genderFromFiscalCode } from '@/utils/gender';
 import { getProvenance } from '@/utils/provenance';
 
 export const Route = createFileRoute('/analytics')({
@@ -169,6 +171,27 @@ function Analytics() {
     });
   }
 
+  const genders = enrolled.map(({ customer }) =>
+    genderFromFiscalCode(customer.fiscal_code),
+  );
+  const genderSlices: PieChartItem[] = [
+    {
+      label: 'Donne',
+      value: genders.filter((gender) => gender === 'F').length,
+      color: '#ed1d2d',
+    },
+    {
+      label: 'Uomini',
+      value: genders.filter((gender) => gender === 'M').length,
+      color: 'var(--color-green-600)',
+    },
+    {
+      label: 'Non indicato',
+      value: genders.filter((gender) => gender === null).length,
+      color: '#d1d5db',
+    },
+  ];
+
   const provenances = new Map<string, ProvenancePoint>();
   for (const { customer } of enrolled) {
     const provenance = getProvenance(customer.postal_code, customer.city);
@@ -254,10 +277,19 @@ function Analytics() {
         </div>
 
         <div className="flex gap-4">
-          <Card className="flex-1" title="Per fascia d'età">
-            <BarList items={ageBands} unit="iscritti" />
-          </Card>
-          <Card className="flex-1" title="Provenienza">
+          <div className="flex flex-1 flex-col gap-4">
+            <Card title="Per fascia d'età">
+              <BarList items={ageBands} unit="iscritti" />
+            </Card>
+            <Card title="Per sesso">
+              <PieChart items={genderSlices} unit="iscritti" />
+            </Card>
+          </div>
+          <Card
+            className="flex flex-1 flex-col"
+            title="Provenienza"
+            classNames={{ body: 'flex flex-1 flex-col' }}
+          >
             <ProvenanceMap points={provenancePoints} />
           </Card>
         </div>

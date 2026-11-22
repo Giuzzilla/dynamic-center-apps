@@ -88,5 +88,7 @@ export function ProvenanceMap({ points }: { points: ProvenancePoint[] }) {
     });
   }, [points]);
 
-  return <div ref={container} className="h-[420px] w-full rounded-lg" />;
+  return (
+    <div ref={container} className="min-h-[420px] w-full flex-1 rounded-lg" />
+  );
 }
