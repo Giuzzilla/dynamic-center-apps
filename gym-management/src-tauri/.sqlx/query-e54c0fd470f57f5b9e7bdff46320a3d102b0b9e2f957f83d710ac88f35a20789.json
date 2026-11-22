@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days, offer_name, skip_july_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id as \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 9
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e54c0fd470f57f5b9e7bdff46320a3d102b0b9e2f957f83d710ac88f35a20789"
+}

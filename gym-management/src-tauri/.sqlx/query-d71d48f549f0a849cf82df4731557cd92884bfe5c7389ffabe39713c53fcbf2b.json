@@ -6,17 +6,35 @@
       {
         "name": "id",
         "ordinal": 0,
-        "type_info": "Integer"
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "subscription_types",
+            "name": "id"
+          }
+        }
       },
       {
         "name": "title",
         "ordinal": 1,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "subscription_types",
+            "name": "title"
+          }
+        }
       },
       {
         "name": "can_have_days",
         "ordinal": 2,
-        "type_info": "Bool"
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "subscription_types",
+            "name": "can_have_days"
+          }
+        }
       }
     ],
     "parameters": {

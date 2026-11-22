@@ -6,87 +6,189 @@
       {
         "name": "id",
         "ordinal": 0,
-        "type_info": "Integer"
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "id"
+          }
+        }
       },
       {
         "name": "first_name",
         "ordinal": 1,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "first_name"
+          }
+        }
       },
       {
         "name": "last_name",
         "ordinal": 2,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "last_name"
+          }
+        }
       },
       {
         "name": "nickname",
         "ordinal": 3,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "nickname"
+          }
+        }
       },
       {
         "name": "birth_date",
         "ordinal": 4,
-        "type_info": "Date"
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "birth_date"
+          }
+        }
       },
       {
         "name": "email",
         "ordinal": 5,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "email"
+          }
+        }
       },
       {
         "name": "phone_number",
         "ordinal": 6,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "phone_number"
+          }
+        }
       },
       {
         "name": "fiscal_code",
         "ordinal": 7,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "fiscal_code"
+          }
+        }
       },
       {
         "name": "address",
         "ordinal": 8,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "address"
+          }
+        }
       },
       {
         "name": "postal_code",
         "ordinal": 9,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "postal_code"
+          }
+        }
       },
       {
         "name": "city",
         "ordinal": 10,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "city"
+          }
+        }
       },
       {
         "name": "registered_on",
         "ordinal": 11,
-        "type_info": "Date"
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "registered_on"
+          }
+        }
       },
       {
         "name": "medical_certificate_valid_until",
         "ordinal": 12,
-        "type_info": "Date"
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "medical_certificate_valid_until"
+          }
+        }
       },
       {
         "name": "created_at",
         "ordinal": 13,
-        "type_info": "Datetime"
+        "type_info": "Datetime",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "created_at"
+          }
+        }
       },
       {
         "name": "hidden",
         "ordinal": 14,
-        "type_info": "Bool"
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "hidden"
+          }
+        }
       },
       {
         "name": "gym_program_number",
         "ordinal": 15,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "gym_program_number"
+          }
+        }
       },
       {
         "name": "rules_and_privacy_accepted",
         "ordinal": 16,
-        "type_info": "Bool"
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "customers",
+            "name": "rules_and_privacy_accepted"
+          }
+        }
       }
     ],
     "parameters": {

@@ -6,7 +6,7 @@
 use specta_typescript::Typescript;
 use sqlx::sqlite::SqlitePool;
 use tauri::{AppHandle, Manager};
-use tauri_specta::{Builder, collect_commands};
+use tauri_specta::{Builder, ErrorHandlingMode, collect_commands};
 
 mod db;
 mod dto;
@@ -311,7 +311,7 @@ async fn create_note(
     let db = &state.db;
 
     let note = sqlx::query!(
-        "INSERT INTO customer_notes (customer_id, note) VALUES (?, ?) RETURNING id, customer_id, note, created_at",
+        "INSERT INTO customer_notes (customer_id, note) VALUES (?, ?) RETURNING id as \"id!\", customer_id, note, created_at",
         customer_id,
         note
     )
@@ -404,7 +404,7 @@ async fn create_subscription(
     let db = &state.db;
 
     let subscription_id = sqlx::query_scalar!(
-        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days, offer_name, skip_july_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+        "INSERT INTO subscriptions (customer_id, subscription_type_id, start, end, price, paid, days, offer_name, skip_july_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id as \"id!\"",
         create_subscription_dto.customer_id,
         create_subscription_dto.subscription_type_id,
         create_subscription_dto.start,
@@ -658,7 +658,7 @@ async fn customer_gadgets(
         })?
         .into_iter()
         .map(|gadget| dto::GadgetTypeDTO {
-            id: gadget.id.expect("Missing gadget ID") as u32,
+            id: gadget.id as u32,
             name: gadget.name,
         })
         .collect();
@@ -811,34 +811,37 @@ async fn import_dbf(app: AppHandle, state: tauri::State<'_, AppState>) -> Result
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = Builder::<tauri::Wry>::new().commands(collect_commands![
-        greet,
-        customers,
-        subscriptions,
-        // customer,
-        create_customer,
-        edit_customer,
-        delete_customer,
-        create_note,
-        edit_note,
-        delete_note,
-        create_subscription,
-        edit_subscription,
-        delete_subscription,
-        subscription_types,
-        create_subscription_type,
-        edit_subscription_type,
-        delete_subscription_type,
-        delete_all_customers,
-        import_dbf,
-        customer_notes,
-        customer_gadgets,
-        gadget_types,
-        create_gadget_type,
-        edit_gadget_type,
-        delete_gadget_type,
-        assign_gadget_type
-    ]);
+    let builder = Builder::<tauri::Wry>::new()
+        .error_handling(ErrorHandlingMode::Result)
+        .disable_serde_phases()
+        .commands(collect_commands![
+            greet,
+            customers,
+            subscriptions,
+            // customer,
+            create_customer,
+            edit_customer,
+            delete_customer,
+            create_note,
+            edit_note,
+            delete_note,
+            create_subscription,
+            edit_subscription,
+            delete_subscription,
+            subscription_types,
+            create_subscription_type,
+            edit_subscription_type,
+            delete_subscription_type,
+            delete_all_customers,
+            import_dbf,
+            customer_notes,
+            customer_gadgets,
+            gadget_types,
+            create_gadget_type,
+            edit_gadget_type,
+            delete_gadget_type,
+            assign_gadget_type
+        ]);
 
     #[cfg(debug_assertions)]
     builder

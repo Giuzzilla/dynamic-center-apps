@@ -6,62 +6,134 @@
       {
         "name": "id",
         "ordinal": 0,
-        "type_info": "Integer"
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "id"
+          }
+        }
       },
       {
         "name": "subscription_type_id",
         "ordinal": 1,
-        "type_info": "Integer"
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "subscription_type_id"
+          }
+        }
       },
       {
         "name": "customer_id",
         "ordinal": 2,
-        "type_info": "Integer"
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "customer_id"
+          }
+        }
       },
       {
         "name": "start",
         "ordinal": 3,
-        "type_info": "Date"
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "start"
+          }
+        }
       },
       {
         "name": "price",
         "ordinal": 4,
-        "type_info": "Float"
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "price"
+          }
+        }
       },
       {
         "name": "paid",
         "ordinal": 5,
-        "type_info": "Float"
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "paid"
+          }
+        }
       },
       {
         "name": "created_at",
         "ordinal": 6,
-        "type_info": "Datetime"
+        "type_info": "Datetime",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "created_at"
+          }
+        }
       },
       {
         "name": "days",
         "ordinal": 7,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "days"
+          }
+        }
       },
       {
         "name": "end",
         "ordinal": 8,
-        "type_info": "Date"
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "end"
+          }
+        }
       },
       {
         "name": "offer_name",
         "ordinal": 9,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "offer_name"
+          }
+        }
       },
       {
         "name": "skip_july_option",
         "ordinal": 10,
-        "type_info": "Bool"
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "subscriptions",
+            "name": "skip_july_option"
+          }
+        }
       },
       {
         "name": "title",
         "ordinal": 11,
-        "type_info": "Text"
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "subscription_types",
+            "name": "title"
+          }
+        }
       }
     ],
     "parameters": {

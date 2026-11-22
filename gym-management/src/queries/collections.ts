@@ -44,14 +44,12 @@ export const subscriptionsCollection = createCollection(
           ),
         );
       }
-      return { refetch: false };
     },
     onDelete: async ({ transaction, collection }) => {
       for (const { key } of transaction.mutations) {
         await unwrap(commands.deleteSubscription(key));
         collection.utils.writeDelete(key);
       }
-      return { refetch: false };
     },
   }),
 );
@@ -89,7 +87,6 @@ export const customersCollection = createCollection(
           ),
         );
       }
-      return { refetch: false };
     },
     onDelete: async ({ transaction, collection }) => {
       for (const { key } of transaction.mutations) {
@@ -101,7 +98,6 @@ export const customersCollection = createCollection(
         );
         collection.utils.writeDelete(key);
       }
-      return { refetch: false };
     },
   }),
 );
@@ -120,14 +116,12 @@ const createNotesCollection = (customerId: number) =>
             await unwrap(commands.editNote(key, modified.note)),
           );
         }
-        return { refetch: false };
       },
       onDelete: async ({ transaction, collection }) => {
         for (const { key } of transaction.mutations) {
           await unwrap(commands.deleteNote(key));
           collection.utils.writeDelete(key);
         }
-        return { refetch: false };
       },
     }),
   );

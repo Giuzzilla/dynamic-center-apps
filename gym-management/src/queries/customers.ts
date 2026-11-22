@@ -156,7 +156,7 @@ export const preloadCustomers = () =>
   ]);
 
 export const useCustomers = () => {
-  const { data, isLoading, isError } = useLiveQuery({
+  const { data, isLoading, isLoadingError, isCrashed } = useLiveQuery({
     query: (q) =>
       q
         .from({ customer: customersCollection })
@@ -177,7 +177,7 @@ export const useCustomers = () => {
   return {
     data: isLoading ? undefined : data,
     isPending: isLoading,
-    isError,
+    isError: isLoadingError || isCrashed,
   };
 };
 
