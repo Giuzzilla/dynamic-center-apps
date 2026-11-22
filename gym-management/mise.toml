@@ -4,3 +4,4 @@ pnpm = "12.21.0"
 rust = "1.100.0"
 "cargo:sqlx-cli" = { version = "0.9.1", default-features = false, features = "sqlite" }
 "cargo:cargo-audit" = "0.23.0"
+"cargo:cargo-xwin" = "0.23.1"
