@@ -3,6 +3,7 @@
     windows_subsystem = "windows"
 )]
 
+#[cfg(debug_assertions)]
 use specta_typescript::Typescript;
 use sqlx::sqlite::SqlitePool;
 use tauri::{AppHandle, Manager};
