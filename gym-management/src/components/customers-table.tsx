@@ -8,10 +8,11 @@ import {
   Select,
   Table,
   type TableColumnsType,
+  type TableProps,
 } from 'antd';
 import dayjs from 'dayjs';
 import { Dot } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SubscriptionTypeDTO } from '@/bindings';
 import type { CustomerWithSubscriptions } from '@/queries/customers';
 import useExport from '@/hooks/use-export';
@@ -42,6 +43,18 @@ function getSubscription(
   return null;
 }
 
+const compareDatesNullsLast = (a: string | null, b: string | null) => {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a < b ? -1 : 1;
+};
+
+const earliestEnd = (
+  subscriptions: CustomerWithSubscriptions['subscriptions'],
+) =>
+  subscriptions.flatMap(({ end }) => (end ? [end] : [])).toSorted()[0] ?? null;
+
 const hasActiveSubscription = (
   subscriptions: CustomerWithSubscriptions['subscriptions'],
 ) => subscriptions.some(isActiveSubscription);
@@ -63,6 +76,10 @@ export const getSubscriptionExpiryStatus = (
     getSubscription(subscriptions, subscriptionTypeFilter)?.end ?? null;
   return isLongExpired(end) ? null : getExpiryStatus(end);
 };
+
+type TableChange = Parameters<
+  NonNullable<TableProps<CustomerWithSubscriptions>['onChange']>
+>;
 
 export const CustomersTable = ({
   customers,
@@ -88,7 +105,14 @@ export const CustomersTable = ({
     'only' | 'exclude' | null
   >(null);
 
-  const { setCurrentCustomers } = useStore();
+  const [{ filters, sorter }, setTableState] = useState<{
+    filters: TableChange[1];
+    sorter: TableChange[2];
+  }>({ filters: {}, sorter: [] });
+
+  const setCurrentCustomerIds = useStore(
+    (state) => state.setCurrentCustomerIds,
+  );
 
   const columns: TableColumnsType<CustomerWithSubscriptions> = [
     {
@@ -225,19 +249,11 @@ export const CustomersTable = ({
         );
       },
       sortDirections: ['ascend'],
-      sorter: (a, b) => {
-        const first = a.subscriptions
-          .filter((sub) => sub.end !== null)
-          .map((sub) => dayjs().diff(dayjs(sub.end)));
-        const second = b.subscriptions
-          .filter((sub) => sub.end !== null)
-          .map((sub) => dayjs().diff(dayjs(sub.end)));
-
-        if (!first || first.length === 0) return 1;
-        if (!second || second.length === 0) return -1;
-
-        return Math.max(...second) - Math.max(...first);
-      },
+      sorter: (a, b) =>
+        compareDatesNullsLast(
+          earliestEnd(a.subscriptions),
+          earliestEnd(b.subscriptions),
+        ),
       filterDropdown: ({ setSelectedKeys, confirm }) => (
         <div className="flex flex-col gap-4 m-4 text-base">
           <div>
@@ -428,15 +444,11 @@ export const CustomersTable = ({
         );
       },
       sortDirections: ['ascend'],
-      sorter: (a, b) => {
-        const first = a.customer.medical_certificate_valid_until;
-        const second = b.customer.medical_certificate_valid_until;
-
-        if (!first) return 1;
-        if (!second) return -1;
-
-        return dayjs(first).diff(dayjs(second));
-      },
+      sorter: (a, b) =>
+        compareDatesNullsLast(
+          a.customer.medical_certificate_valid_until || null,
+          b.customer.medical_certificate_valid_until || null,
+        ),
       filterDropdown: ({ setSelectedKeys, confirm }) => (
         <div className="flex flex-col gap-4 m-4 text-base">
           <div>
@@ -647,13 +659,34 @@ export const CustomersTable = ({
     },
   ];
 
-  const [filteredCustomers, setFilteredCustomers] = useState<
-    readonly CustomerWithSubscriptions[]
-  >([]);
+  const sort = Array.isArray(sorter) ? sorter[0] : sorter;
+  const sortColumn = columns.find(
+    (column) => sort?.order && column.key === sort.columnKey,
+  );
+  const visibleCustomers = customers
+    .filter((record) =>
+      columns.every(({ key, onFilter }) => {
+        const values = key === undefined ? null : filters[String(key)];
+        return (
+          !onFilter ||
+          !values?.length ||
+          values.some((value) => onFilter(value, record))
+        );
+      }),
+    )
+    .toSorted((a, b) => {
+      if (typeof sortColumn?.sorter !== 'function') return 0;
+      const result = sortColumn.sorter(a, b, sort?.order);
+      return sort?.order === 'descend' ? -result : result;
+    });
+
+  useEffect(() => {
+    setCurrentCustomerIds(visibleCustomers.map(({ customer }) => customer.id));
+  }, [visibleCustomers, setCurrentCustomerIds]);
 
   const { onExcelPrint, onPdfPrint } = useExport({
     columns,
-    dataFiltered: filteredCustomers,
+    dataFiltered: visibleCustomers,
     fileName: `export-clienti-${subscriptionTypeFilter?.title}`,
     pdfTheme: 'striped',
   });
@@ -662,8 +695,11 @@ export const CustomersTable = ({
     <div>
       <Table
         columns={columns}
-        dataSource={customers}
-        rowKey="id"
+        dataSource={visibleCustomers}
+        rowKey={({ customer }) => customer.id}
+        onChange={(_pagination, filters, sorter) =>
+          setTableState({ filters, sorter })
+        }
         showHeader
         pagination={false}
         className="[&_.ant-table-body]:min-h-[700px]"
@@ -674,16 +710,6 @@ export const CustomersTable = ({
         rowHoverable={false}
         scroll={{ scrollToFirstRowOnChange: true, y: 700 }}
         locale={{ emptyText: <Empty description="Nessun cliente" /> }}
-        summary={(currentData) => {
-          if (
-            filteredCustomers.map(({ customer }) => customer.id).join(',') !==
-            currentData.map(({ customer }) => customer.id).join(',')
-          ) {
-            setFilteredCustomers([...currentData]);
-            setCurrentCustomers([...currentData]);
-          }
-          return null;
-        }}
       />
       <Dropdown
         menu={{

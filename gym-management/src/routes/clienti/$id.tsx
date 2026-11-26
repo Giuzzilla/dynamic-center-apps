@@ -26,22 +26,16 @@ function RouteComponent() {
 
   const { data, isPending, isError } = useCustomer(Number(customerId));
 
-  const { currentCustomers } = useStore();
+  const currentCustomerIds = useStore((state) => state.currentCustomerIds);
 
   const [previousCustomerId, nextCustomerId] = (() => {
-    const currentIndex = currentCustomers.findIndex(
-      ({ customer }) => customer.id === Number(customerId),
-    );
+    const currentIndex = currentCustomerIds.indexOf(Number(customerId));
     if (currentIndex === -1) return [undefined, undefined];
 
+    const count = currentCustomerIds.length;
     const previousCustomerId =
-      currentCustomers[
-        currentIndex - 1 < 0 ? currentCustomers.length - 1 : currentIndex - 1
-      ]?.customer.id;
-    const nextCustomerId =
-      currentCustomers[
-        currentIndex + 1 >= currentCustomers.length ? 0 : currentIndex + 1
-      ]?.customer.id;
+      currentCustomerIds[(currentIndex - 1 + count) % count];
+    const nextCustomerId = currentCustomerIds[(currentIndex + 1) % count];
 
     return [
       previousCustomerId === Number(customerId)

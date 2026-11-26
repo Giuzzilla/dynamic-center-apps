@@ -38,7 +38,8 @@ export default function Clienti() {
   const { searchText } = Route.useSearch();
   const router = useRouter();
 
-  const { showHidden, currentCustomers } = useStore();
+  const showHidden = useStore((state) => state.showHidden);
+  const visibleCount = useStore((state) => state.currentCustomerIds.length);
 
   const { data: allCustomers, isPending, isError } = useCustomers();
   const [createCustomerModalVisible, setCreateCustomerModalVisible] =
@@ -129,7 +130,7 @@ export default function Clienti() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <h1>Clienti</h1>
-          <em className="text-gray-500 text-lg">({currentCustomers.length})</em>
+          <em className="text-gray-500 text-lg">({visibleCount})</em>
           <div className="grow">
             <Button
               onClick={() => setCreateCustomerModalVisible(true)}
