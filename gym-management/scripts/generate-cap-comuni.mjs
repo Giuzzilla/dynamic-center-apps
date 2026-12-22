@@ -81,9 +81,13 @@ const sorted = Object.fromEntries(
     .map((cap) => [cap, byCap[cap]]),
 );
 
+const attribution = JSON.stringify(
+  'Coordinates from GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), modified',
+);
+
 writeFileSync(
   new URL('../src/data/cap-comuni.json', import.meta.url),
-  `${JSON.stringify(sorted)}\n`,
+  `{"_attribution":${attribution},${JSON.stringify(sorted).slice(1)}\n`,
 );
 
 console.warn(
