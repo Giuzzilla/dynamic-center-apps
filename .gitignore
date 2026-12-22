@@ -13,8 +13,8 @@ dist-ssr
 *.local
 
 # Editor directories and files
-.vscode/*
-!.vscode/extensions.json
+gym-management/.vscode/*
+!gym-management/.vscode/extensions.json
 .idea
 .DS_Store
 *.suo
@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# TanStack Router temp files
+.tanstack
+
+# Local databases and DBF imports
+*.sqlite*
+*.[dD][bB][fF]
